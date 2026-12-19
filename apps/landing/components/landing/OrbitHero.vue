@@ -38,10 +38,10 @@ const T: Record<string, Record<Lang, string>> = {
   h1a: { hy: 'Հարցրու օրենքին։', en: 'Ask the law.' },
   h1b: { hy: 'Ստացիր աղբյուրը։', en: 'Get the source.' },
   sub: { hy: 'Ֆեմիդան պատասխանում է Հայաստանի իրավունքի մասին հարցերին <br>և նշում է յուրաքանչյուր աղբյուր՝ օրենքներ, դատական որոշումներ,&nbsp;ՄԻԵԴ։', en: 'Femida answers questions about Armenian law <br>and cites every source — laws, court decisions,&nbsp;ECHR.' },
-  cardLh: { hy: 'Հարցրու պարզ<br>լեզվով։', en: 'Ask in plain<br>language.' },
-  cardLp: { hy: 'Ստացեք հոդվածը,<br>ոչ թե&nbsp;ենթադրություն։', en: 'Get the article,<br>not a&nbsp;guess.' },
-  cardRh: { hy: 'Կցեք ձեր<br>փաստաթղթերը։', en: 'Attach your<br>documents.' },
-  cardRp: { hy: 'Ֆեմիդան դրանք<br>էլ&nbsp;կկարդա։', en: 'Femida reads<br>them&nbsp;too.' },
+  cardLh: { hy: 'Հարցրու պարզ <br>լեզվով։', en: 'Ask in plain <br>language.' },
+  cardLp: { hy: 'Ստացեք հոդվածը, <br>ոչ թե&nbsp;ենթադրություն։', en: 'Get the article, <br>not a&nbsp;guess.' },
+  cardRh: { hy: 'Կցեք ձեր <br>փաստաթղթերը։', en: 'Attach your <br>documents.' },
+  cardRp: { hy: 'Ֆեմիդան դրանք <br>էլ&nbsp;կկարդա։', en: 'Femida reads <br>them&nbsp;too.' },
   badge: { hy: 'ՉԿԱ ԱՂԲՅՈՒՐ · ՉԿԱ ՊԱՏԱՍԽԱՆ · ', en: 'NO SOURCE · NO ANSWER · NO SOURCE · NO ANSWER ·' },
   laws: { hy: 'Օրենքներ', en: 'Laws' }, lawsN: { hy: 'Հոդվածներ՝ հղումով։', en: 'Every article, cited.' },
   courts: { hy: 'Դատարաններ', en: 'Courts' }, courtsN: { hy: 'Որոշումներ՝ հղումով։', en: 'Decisions, cited.' },
@@ -147,7 +147,7 @@ onMounted(() => {
   place(0);
   if (still) return;
   const t0 = performance.now();
-  const f = (now: number) => { place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); };
+  const f = (now: number) => { if (!isMobile.value) place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); }; // ring is hidden on phones — don't spin it
   f(t0);
 });
 onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
@@ -441,8 +441,8 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 /* ─── Phone 390 (20.12, «хорошую моб версию»). Same parts, re-composed for 390×722:
    bar 358×56 (wordmark · compact CTA · menu), headline 56/52 (hy 34/42), sub 15/22 centred, statue + ring at ×0.62 centred
    (ring bleeds off the edges), the two cards as a pair over the shoulders (×0.86, ±3°). Hidden: badge, connectors, grid, desktop nav. */
-.oh.m { height:calc(722px * var(--oh-s,1)); }
-.oh.m .oh-stage { width:390px; height:722px; }
+.oh.m { height:calc(748px * var(--oh-s,1)); } /* +26px so the lower card shadow is not clipped */
+.oh.m .oh-stage { width:390px; height:748px; }
 .oh.m .hdr { left:16px; top:12px; width:358px; height:56px; padding:0 8px 0 16px; border-radius:14px; grid-template-columns:1fr auto; }
 .oh.m .nav, .oh.m .ghost, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states { display:none; }
 .oh.m .word { font-size:22px; line-height:28px; }
@@ -463,10 +463,29 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 .oh.m.lang-hy .sub { top:198px; }
 .oh.m .sub :deep(br) { display:none; }
 .oh.m .scene { width:390px; height:722px; perspective:1228px; perspective-origin:316px 552px; }
-.oh.m .man { left:-33px; top:360px; width:448px; height:362px; }
-.oh.m .ringwrap { left:195px; top:512px; }
-.oh.m .orb { transform:scale3d(.682,.682,.682) rotateX(15.7deg) rotateZ(-2.8deg); }
-.oh.m .cardL { left:16px; top:552px; transform-origin:0 0; transform:scale(.86) rotate(-3deg); }
-.oh.m .cardR { left:212px; top:552px; transform-origin:0 0; transform:scale(.86) rotate(3deg); }
-.oh.m .cardL, .oh.m .cardR { animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1s both; }
+.oh.m .man { left:-33px; top:330px; width:448px; height:362px;
+  -webkit-mask-image:linear-gradient(#000 52%, transparent 80%); mask-image:linear-gradient(#000 52%, transparent 80%); } /* bust dissolves into the page, no hard cut */
+/* phone: no ring (user 20.12: «в мобилке уберём крутящиеся карточки») — the bust alone */
+.oh.m .ringwrap { display:none; }
+/* phone cards (user 20.12: tilted squares «уродско») — two straight full-width rows: heading + one line | icon on the right, so both texts share one left edge */
+.oh.m .card { left:16px; width:358px; height:76px; transform:none; border-radius:20px;
+  box-shadow:0 1px 2px rgba(26,26,26,.05), 0 14px 30px -18px rgba(26,26,26,.28); }
+.oh.m .cardL { top:546px; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1s both; }
+.oh.m .cardR { top:630px; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.12s both; }
+.oh.m .card .float { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; column-gap:14px; row-gap:2px; align-content:center; align-items:center; padding:0 18px 0 20px; }
+.oh.m .card .mark, .oh.m .cardR .stack { position:static; grid-row:1 / 3; grid-column:2; }
+.oh.m .card h4, .oh.m .card p { grid-column:1; }
+.oh.m .card .mark { width:40px; height:40px; }
+.oh.m .cardR .stack i { width:30px; height:30px; margin-left:-8px; font-size:7.5px; box-shadow:0 0 0 2px #fff; }
+.oh.m .cardR .stack i:first-child { margin-left:0; }
+.oh.m .cardR .stack i:not(.f-add) { padding-right:8px; }
+.oh.m .cardR .stack .f-add { box-shadow:0 0 0 2px #fff, 0 2px 8px rgba(26,26,26,.14); }
+.oh.m .cardR .stack .f-add svg { width:10px; height:10px; }
+.oh.m .card h4, .oh.m .card p { position:static; align-self:end; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.oh.m .card p { align-self:start; }
+.oh.m .card h4 { font-size:16px; line-height:21px; }
+.oh.m .card p { font-size:13px; line-height:18px; }
+.oh.m.lang-hy .card h4 { font-size:14.5px; line-height:20px; }
+.oh.m.lang-hy .card p { font-size:12.5px; line-height:17px; }
+.oh.m .card :deep(br) { display:none; }
 </style>
