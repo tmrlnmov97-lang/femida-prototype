@@ -463,8 +463,7 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 .oh.m.lang-hy .sub { top:198px; }
 .oh.m .sub :deep(br) { display:none; }
 .oh.m .scene { width:390px; height:722px; perspective:1228px; perspective-origin:316px 552px; }
-.oh.m .man { left:-33px; top:330px; width:448px; height:362px;
-  -webkit-mask-image:linear-gradient(#000 52%, transparent 80%); mask-image:linear-gradient(#000 52%, transparent 80%); } /* bust dissolves into the page, no hard cut */
+.oh.m .man { left:-68px; top:330px; width:518px; height:418px; } /* body fully visible down to the hero's bottom edge, like desktop (user 20.12: «тело заблюрено») */
 /* phone: no ring (user 20.12: «в мобилке уберём крутящиеся карточки») — the bust alone */
 .oh.m .ringwrap { display:none; }
 /* phone cards — the desktop cards, same look (user 20.12: «максимально как на вебе, но аккуратно»):
