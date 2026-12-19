@@ -467,25 +467,24 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
   -webkit-mask-image:linear-gradient(#000 52%, transparent 80%); mask-image:linear-gradient(#000 52%, transparent 80%); } /* bust dissolves into the page, no hard cut */
 /* phone: no ring (user 20.12: «в мобилке уберём крутящиеся карточки») — the bust alone */
 .oh.m .ringwrap { display:none; }
-/* phone cards (user 20.12: tilted squares «уродско») — two straight full-width rows: heading + one line | icon on the right, so both texts share one left edge */
-.oh.m .card { left:16px; width:358px; height:76px; transform:none; border-radius:20px;
-  box-shadow:0 1px 2px rgba(26,26,26,.05), 0 14px 30px -18px rgba(26,26,26,.28); }
-.oh.m .cardL { top:546px; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1s both; }
-.oh.m .cardR { top:630px; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.12s both; }
-.oh.m .card .float { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; column-gap:14px; row-gap:2px; align-content:center; align-items:center; padding:0 18px 0 20px; }
-.oh.m .card .mark, .oh.m .cardR .stack { position:static; grid-row:1 / 3; grid-column:2; }
-.oh.m .card h4, .oh.m .card p { grid-column:1; }
-.oh.m .card .mark { width:40px; height:40px; }
-.oh.m .cardR .stack i { width:30px; height:30px; margin-left:-8px; font-size:7.5px; box-shadow:0 0 0 2px #fff; }
+/* phone cards — the desktop cards, same look (user 20.12: «максимально как на вебе, но аккуратно»):
+   tilted squares with icon on top, real sizes (not a blurry scale), staggered left-high / right-low around the bust */
+.oh.m .card { width:158px; height:158px; border-radius:24px; }
+.oh.m .cardL { left:18px; top:446px; }
+.oh.m .cardR { left:214px; top:566px; }
+.oh.m .card .mark { left:20px; top:20px; width:34px; height:34px; }
+.oh.m .card .spark .main { width:18px; height:20px; }
+.oh.m .card .spark .mini { left:21px; top:4px; width:6px; height:7px; }
+.oh.m .cardR .stack { left:20px; top:20px; }
+.oh.m .cardR .stack i { width:34px; height:34px; margin-left:-9px; font-size:8px; box-shadow:0 0 0 2px #fff; }
 .oh.m .cardR .stack i:first-child { margin-left:0; }
-.oh.m .cardR .stack i:not(.f-add) { padding-right:8px; }
+.oh.m .cardR .stack i:not(.f-add) { padding-right:9px; }
 .oh.m .cardR .stack .f-add { box-shadow:0 0 0 2px #fff, 0 2px 8px rgba(26,26,26,.14); }
-.oh.m .cardR .stack .f-add svg { width:10px; height:10px; }
-.oh.m .card h4, .oh.m .card p { position:static; align-self:end; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.oh.m .card p { align-self:start; }
-.oh.m .card h4 { font-size:16px; line-height:21px; }
-.oh.m .card p { font-size:13px; line-height:18px; }
-.oh.m.lang-hy .card h4 { font-size:14.5px; line-height:20px; }
-.oh.m.lang-hy .card p { font-size:12.5px; line-height:17px; }
-.oh.m .card :deep(br) { display:none; }
+.oh.m .cardR .stack .f-add svg { width:11px; height:11px; }
+.oh.m .card h4 { left:20px; top:64px; font-size:16px; line-height:20px; }
+.oh.m .card p { left:20px; top:112px; font-size:12.5px; line-height:17px; }
+.oh.m.lang-hy .card h4 { top:62px; font-size:14px; line-height:18px; }
+.oh.m.lang-hy .card p { top:106px; font-size:11px; line-height:15px; }
+.oh.m .cardR h4 { top:70px; } .oh.m .cardR p { top:116px; } /* file stack is taller than the ✦ — keep the same gap under it */
+.oh.m.lang-hy .cardR h4 { top:68px; } .oh.m.lang-hy .cardR p { top:110px; }
 </style>
