@@ -467,23 +467,21 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 /* phone: no ring (user 20.12: «в мобилке уберём крутящиеся карточки») — the bust alone */
 .oh.m .ringwrap { display:none; }
 /* phone cards — the desktop cards, same look (user 20.12: «максимально как на вебе, но аккуратно»):
-   tilted squares with icon on top, real sizes (not a blurry scale), staggered left-high / right-low around the bust */
-.oh.m .card { width:158px; height:158px; border-radius:24px; }
-.oh.m .cardL { left:18px; top:446px; }
-.oh.m .cardR { left:214px; top:566px; }
-.oh.m .card .mark { left:20px; top:20px; width:34px; height:34px; }
+   tilted squares with icon on top, real sizes (not a blurry scale), staggered left-high / right-low around the bust.
+   Phone shows icon + heading only, smaller card (user 20.12: «2-й текст на мобилке убрать, карточку поменьше»). */
+.oh.m .card { width:148px; height:128px; border-radius:22px; }
+.oh.m .cardL { left:20px; top:452px; }
+.oh.m .cardR { left:222px; top:574px; }
+.oh.m .card p { display:none; }
+.oh.m .card .mark { left:18px; top:18px; width:34px; height:34px; }
 .oh.m .card .spark .main { width:18px; height:20px; }
 .oh.m .card .spark .mini { left:21px; top:4px; width:6px; height:7px; }
-.oh.m .cardR .stack { left:20px; top:20px; }
-.oh.m .cardR .stack i { width:34px; height:34px; margin-left:-9px; font-size:8px; box-shadow:0 0 0 2px #fff; }
+.oh.m .cardR .stack { left:18px; top:18px; }
+.oh.m .cardR .stack i { width:32px; height:32px; margin-left:-8px; font-size:7.5px; box-shadow:0 0 0 2px #fff; }
 .oh.m .cardR .stack i:first-child { margin-left:0; }
-.oh.m .cardR .stack i:not(.f-add) { padding-right:9px; }
+.oh.m .cardR .stack i:not(.f-add) { padding-right:8px; }
 .oh.m .cardR .stack .f-add { box-shadow:0 0 0 2px #fff, 0 2px 8px rgba(26,26,26,.14); }
-.oh.m .cardR .stack .f-add svg { width:11px; height:11px; }
-.oh.m .card h4 { left:20px; top:64px; font-size:16px; line-height:20px; }
-.oh.m .card p { left:20px; top:112px; font-size:12.5px; line-height:17px; }
-.oh.m.lang-hy .card h4 { top:62px; font-size:14px; line-height:18px; }
-.oh.m.lang-hy .card p { top:106px; font-size:11px; line-height:15px; }
-.oh.m .cardR h4 { top:70px; } .oh.m .cardR p { top:116px; } /* file stack is taller than the ✦ — keep the same gap under it */
-.oh.m.lang-hy .cardR h4 { top:68px; } .oh.m.lang-hy .cardR p { top:110px; }
+.oh.m .cardR .stack .f-add svg { width:10px; height:10px; }
+.oh.m .card h4 { left:18px; top:66px; font-size:16px; line-height:20px; }
+.oh.m.lang-hy .card h4 { top:68px; font-size:14px; line-height:18px; }
 </style>
