@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Empty chat, in the AI Composer look (20.12.2026): the orb, one line, three suggestions; the composer waits docked below
-// (pages/index.vue). Suggestions are the existing mode examples (data/mock.ts), so no new copy is invented.
+// (pages/index.vue). One suggestion per mode (Auto / Document draft / Plan mode) — the mode's example; picking one also
+// switches the composer to that mode, so the three modes are discoverable from the first screen.
 import { MODES } from '#ui/data/mock';
 const emit = defineEmits<{ (e: 'pick', q: string): void }>();
-const SUGGEST = ['legal', 'draft', 'court'].map((id) => MODES.find((m) => m.id === id)!.example);
+const { state } = useChat();
+function pick(m: (typeof MODES)[number]) { state.mode = m.id; emit('pick', m.example); }
 </script>
 
 <template>
@@ -11,7 +13,7 @@ const SUGGEST = ['legal', 'draft', 'court'].map((id) => MODES.find((m) => m.id =
     <AiOrb :size="40" />
     <h2>What does the law&nbsp;say?</h2>
     <div class="sugg">
-      <button v-for="(s, i) in SUGGEST" :key="s" type="button" class="chip" :style="{ animationDelay: `${80 + i * 60}ms` }" @click="emit('pick', s)">{{ s }}</button>
+      <button v-for="(m, i) in MODES" :key="m.id" type="button" class="chip" :style="{ animationDelay: `${80 + i * 60}ms` }" @click="pick(m)">{{ m.example }}</button>
     </div>
   </section>
 </template>

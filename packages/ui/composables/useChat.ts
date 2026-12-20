@@ -1,5 +1,5 @@
 import { reactive, computed } from 'vue';
-import { ANSWER, SOURCES, MODES, DEEP_STEPS, PLAN_QUESTION, type ModeId, type Source } from '#ui/data/mock';
+import { ANSWER, SOURCES, MODES, PLAN_QUESTION, type ModeId, type Source } from '#ui/data/mock';
 
 export type ErrorKind = 'temporary' | 'quota' | 'service';
 export type AssistantStatus = 'searching' | 'planning' | 'asking' | 'plan' | 'deep' | 'streaming' | 'done' | 'refused' | 'error' | 'stopped';
@@ -104,16 +104,6 @@ export function useChat() {
       return;
     }
     if (autoSources()) state.sourcesOpen = true;
-    if (state.mode === 'deep') {
-      msg.status = 'deep';
-      const tick = () => {
-        msg.deepStep++;
-        if (msg.deepStep < DEEP_STEPS.length) later(tick, 900);
-        else stream(msg, () => { spend(); finish(); });
-      };
-      later(tick, 900);
-      return;
-    }
     later(() => stream(msg, () => { spend(); finish(); }), 1100);
   }
 
@@ -172,15 +162,15 @@ export function useChat() {
     const q = 'Can an employee contest a dismissal after the one-month deadline if they were in hospital?';
     const push = (status: AssistantStatus, extra: Partial<AssistantMsg> = {}, text = q) => {
       if (['done', 'streaming'].includes(status)) extra = { thought: 4, ...extra };
-      state.messages.push({ id: seq++, role: 'user', text, mode: extra.mode || 'legal' });
-      state.messages.push(reactive<AssistantMsg>({ id: seq++, role: 'assistant', mode: extra.mode || 'legal', status, progress: 0, sources: [], deepStep: 0, question: text, ...extra }));
+      state.messages.push({ id: seq++, role: 'user', text, mode: extra.mode || 'auto' });
+      state.messages.push(reactive<AssistantMsg>({ id: seq++, role: 'assistant', mode: extra.mode || 'auto', status, progress: 0, sources: [], deepStep: 0, question: text, ...extra }));
     };
     switch (name) {
       case 'answer': push('done', { progress: ANSWER_LENGTH, sources: [...SOURCES] }); state.sourcesOpen = true; break;
       case 'fragment': push('done', { progress: ANSWER_LENGTH, sources: [...SOURCES] }); state.sourcesOpen = true; state.activeSource = 2; break;
       case 'streaming': push('streaming', { progress: 150, sources: SOURCES.slice(0, 2) }); state.sourcesOpen = true; break;
       case 'searching': push('searching'); state.sourcesOpen = true; break;
-      case 'deep': push('deep', { mode: 'deep', deepStep: 2 }); state.sourcesOpen = true; break;
+      case 'deep': push('deep', { deepStep: 2 }); state.sourcesOpen = true; break;
       case 'planning': state.mode = 'plan'; push('planning', { mode: 'plan', planning: { phase: 'search', read: 4, steps: 9, secs: 0 } }, PLAN_QUESTION); break;
       case 'plan-questions': state.mode = 'plan'; push('asking', { mode: 'plan', planning: { phase: 'search', read: 7, steps: 16, secs: 0 } }, PLAN_QUESTION); break;
       case 'plan': state.mode = 'plan';

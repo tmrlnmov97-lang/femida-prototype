@@ -26,7 +26,7 @@ function toggleSave() {
   else notes.saveAnswer(props.msg.question, { caseId: state.caseCtx?.id, chat: state.chatTitle ?? undefined });
 }
 
-const mode = computed(() => MODES.find((m) => m.id === props.msg.mode)!);
+const mode = computed(() => MODES.find((m) => m.id === props.msg.mode));
 // visible slice of each block while streaming
 const slices = computed(() => {
   let left = props.msg.progress;
@@ -67,7 +67,7 @@ function again() { if (!state.busy) send(props.msg.question); }
       <!-- the status line: shimmering while it searches, then how long it thought -->
       <p v-if="msg.status === 'searching'" class="thinking"><span class="shimmer">Searching legislation and court practice…</span></p>
       <p v-else-if="answered" class="meta">
-        Thought for {{ msg.thought ?? 3 }}s<span class="dot">·</span>{{ mode.id === 'auto' ? 'Legal analysis' : mode.label }}
+        Thought for {{ msg.thought ?? 3 }}s<template v-if="mode && mode.id !== 'auto'"><span class="dot">·</span>{{ mode.label }}</template>
         <template v-if="msg.sources.length"><span class="dot">·</span><button class="src-link" @click="state.sourcesOpen = true">{{ msg.sources.length }} {{ msg.sources.length === 1 ? 'source' : 'sources' }}</button></template>
       </p>
 

@@ -2,22 +2,18 @@
 // (hz.femid.ai, 08.10.2026 — artifacts/reference/femida/live-2026-10/). Answer + sources are
 // SAMPLE content for layout only — replace with a real verified answer (CTO question 11).
 
-export type ModeId =
-  | 'auto' | 'legal' | 'analyse' | 'draft' | 'court' | 'date' | 'deep' | 'plan' | 'questionnaire';
+// 20.12.2026 — the live product has 3 modes now (client feedback: «3 режима: Auto, Document draft, Plan mode», the earlier
+// 9-item menu was «всё в кучу»). Legal analysis, Analyse document, Court practice, Law on a date, Deep research and
+// Questionnaire are retired from the menu; Auto picks the depth itself (Deep research stays as a state Auto can run).
+export type ModeId = 'auto' | 'draft' | 'plan';
 
 export interface Mode { id: ModeId; label: string; icon: string; hint: string; badge?: 'recommended' | 'classic'; example: string }
 
-// Example prompts are SAMPLE UX copy (not from the product). Labels/hints: 1:1 with the live product menu "Task for the next question" (live-2026-10/mode-menu-open-ru.png).
+// Example prompts are SAMPLE UX copy (not from the product). Hints: from the live product menu (live-2026-10/mode-menu-open-ru.png).
 export const MODES: Mode[] = [
-  { id: 'auto', label: 'Auto', icon: 'pi pi-sparkles', hint: 'A regular question. Depth is chosen automatically.', badge: 'recommended', example: 'What is the deadline for filing an appeal?' },
-  { id: 'legal', label: 'Legal analysis', icon: 'pi pi-book', hint: 'Full case analysis using IRAC: issue, rule, application, conclusion.', badge: 'classic', example: 'I was dismissed without notice — do I have grounds to contest it?' },
-  { id: 'analyse', label: 'Analyse document', icon: 'pi pi-file-edit', hint: 'Check a contract or another document.', example: 'Check the attached lease agreement for risky clauses.' },
-  { id: 'draft', label: 'Draft a document', icon: 'pi pi-pencil', hint: 'A claim, contract, letter or another document.', badge: 'classic', example: 'Draft a claim for unpaid wages.' },
-  { id: 'court', label: 'Court practice', icon: 'pi pi-hammer', hint: 'Court decisions on this question.', example: 'How do courts decide on restoring a missed deadline?' },
-  { id: 'date', label: 'Law on a date', icon: 'pi pi-calendar', hint: 'Which law was in force on a given date?', example: 'Which version of the Labour Code applied on 15 March 2019?' },
-  { id: 'deep', label: 'Deep research', icon: 'pi pi-compass', hint: 'Thorough research with repeated citation checks; takes longer.', badge: 'classic', example: 'Compare cassation practice on dismissal deadlines since 2018.' },
-  { id: 'plan', label: 'Plan first', icon: 'pi pi-list-check', hint: 'Get a research plan first; review it, then get the answer.', example: 'Plan research on contesting a dismissal after hospital leave.' },
-  { id: 'questionnaire', label: 'Questionnaire (file)', icon: 'pi pi-list', hint: 'Upload a file with questions (docx, pdf, txt, md).', badge: 'classic', example: 'Answer the questions in the attached file.' },
+  { id: 'auto', label: 'Auto', icon: 'pi pi-sparkles', hint: 'A regular question. Depth is chosen automatically.', badge: 'recommended', example: 'I was dismissed without notice — do I have grounds to contest it?' },
+  { id: 'draft', label: 'Document draft', icon: 'pi pi-pencil', hint: 'A claim, contract, letter or another document.', example: 'Draft a claim for unpaid wages.' },
+  { id: 'plan', label: 'Plan mode', icon: 'pi pi-list-check', hint: 'Get a research plan first; review it, then get the answer.', example: 'Plan research on contesting a dismissal after hospital leave.' },
 ];
 
 export interface NavItem { label: string; icon: string; hint?: string; badge?: string; to?: string }
