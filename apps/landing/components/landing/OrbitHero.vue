@@ -97,6 +97,14 @@ function inner(k: string, x: any, W: string, H: number) {
 const root = ref<HTMLElement | null>(null);
 const bar = ref<HTMLElement | null>(null); // fixed nav layer (teleported to body) — same scale as the stage
 const navLinks = ['product', 'pricing', 'blog', 'about'];
+// nav targets that exist on this page scroll smoothly to their section (Pricing → #pricing); the rest are placeholders
+const SECTIONS: Record<string, string> = { pricing: 'pricing' };
+const navHref = (l: string) => (SECTIONS[l] ? `#${SECTIONS[l]}` : '#');
+function navGo(e: Event, l: string) {
+  menuOpen.value = false;
+  const el = SECTIONS[l] && document.getElementById(SECTIONS[l]); if (!el) return;
+  e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 const ind = reactive({ x: 0, w: 0, o: 0 });
 // offsetLeft/offsetWidth are layout values — unaffected by the stage's scale transform
 const moveInd = (e: Event) => { const a = e.currentTarget as HTMLElement; ind.x = a.offsetLeft; ind.w = a.offsetWidth; ind.o = 1; };
@@ -205,7 +213,7 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
           <a class="brand" href="#"><span class="word">Femida</span></a>
           <nav class="nav" aria-label="Main" @mouseleave="ind.o = 0">
             <span class="nav-ind" :style="{ left: ind.x + 'px', width: ind.w + 'px', opacity: ind.o }" aria-hidden="true" />
-            <a v-for="l in navLinks" :key="l" href="#" @mouseenter="moveInd" @focus="moveInd" @blur="ind.o = 0">{{ t(l) }}</a>
+            <a v-for="l in navLinks" :key="l" :href="navHref(l)" @click="navGo($event, l)" @mouseenter="moveInd" @focus="moveInd" @blur="ind.o = 0">{{ t(l) }}</a>
           </nav>
           <div class="right">
             <a class="ghost" :href="appUrl">{{ t('signin') }}</a>
@@ -217,7 +225,7 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
         </header>
         <!-- phone menu sheet: the nav, under the bar (Sign in sits in the bar itself) -->
         <nav v-if="isMobile && menuOpen" class="abs msheet" aria-label="Main">
-          <a v-for="l in navLinks" :key="l" href="#" @click="menuOpen = false">{{ t(l) }}</a>
+          <a v-for="l in navLinks" :key="l" :href="navHref(l)" @click="navGo($event, l)">{{ t(l) }}</a>
         </nav>
       </div>
     </div>

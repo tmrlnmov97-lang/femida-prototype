@@ -29,7 +29,7 @@ onBeforeUnmount(() => { page.value?.removeEventListener('scroll', onScroll); win
 <template>
   <main ref="page" class="orbit-page">
     <div ref="hero" class="hero"><OrbitHero /></div>
-    <div class="next"><SourcesCarousel /><WhoFor /></div>
+    <div class="next"><SourcesCarousel /><WhoFor /><PricingPlans /></div>
   </main>
 </template>
 
