@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue';
+import { ref, reactive, onMounted, onBeforeUnmount, nextTick } from 'vue';
 
 // Landing hero v2 «Orbit» — the user's reference (21st.dev OrbitHero / «Mindly», 19.12.2026) ported to Vue for Femida.
 // Mechanics kept 1:1: a fixed 1440×1000 stage scaled to the section width; a ring of curved panels (each cut into thin
@@ -61,6 +61,7 @@ function setLang(l: Lang) {
   try { localStorage.setItem('oh-lang', l); } catch {}
   document.documentElement.lang = l;
   root.value?.querySelectorAll<HTMLElement>('[data-k]').forEach((el) => { el.textContent = t(el.dataset.k!); });
+  nextTick(() => fit?.()); // the phone layout depends on the sub's height (hy runs a line longer)
 }
 
 type Panel = [number, number, number, number, string, any?];
@@ -107,13 +108,26 @@ let pathEl: HTMLDivElement | null = null;
 onMounted(() => {
   const el = root.value!, spin = spinRef.value!;
   // Fit the whole 1440×1000 composition into the viewport (width AND height), centred — so a 13" laptop sees it uncut.
-  // Phone (< 640): a separate 390×722 composition scaled to the width (the page may scroll below it).
+  // Phone (< 640): a 390-wide composition scaled to the width whose HEIGHT follows the screen, so the whole hero fits
+  // one screen with no scroll (user 20.12): CTA pinned 24px above the bottom, the bust fills the room between the sub and the CTA.
   fit = () => {
     const w = el.clientWidth, h = window.innerHeight, m = w < 640;
     isMobile.value = m; if (!m) menuOpen.value = false;
     const s = m ? w / 390 : Math.min(w / 1440, h / 1000);
     el.style.setProperty('--oh-s', String(s));
     el.style.setProperty('--oh-x', m ? '0px' : `${Math.max(0, (w - 1440 * s) / 2)}px`);
+    if (m) {
+      const H = Math.max(560, Math.round(h / s));                        // stage height in 390-space
+      const sub = el.querySelector<HTMLElement>('.sub');
+      const top = sub ? sub.offsetTop + sub.offsetHeight + 16 : 300;     // bust starts under the sub
+      const bh = Math.max(240, Math.min(460, H - 4 - top));               // bust height (1396×1127 art), foot ends at the bottom
+      const bw = bh * 1396 / 1127;
+      el.style.setProperty('--m-h', `${H}px`);
+      el.style.setProperty('--m-bt', `${H - 4 - bh}px`);
+      el.style.setProperty('--m-bh', `${bh}px`);
+      el.style.setProperty('--m-bw', `${bw}px`);
+      el.style.setProperty('--m-bl', `${195 - bw / 2}px`);
+    }
   };
   ro = new ResizeObserver(fit); ro.observe(el); window.addEventListener('resize', fit); fit();
 
@@ -325,6 +339,7 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 .devlang { position:fixed; right:16px; bottom:16px; z-index:50; display:flex; gap:2px; padding:3px; border-radius:10px; background:rgba(26,26,26,.86); box-shadow:0 4px 16px rgba(0,0,0,.18); font:600 12px/1 'Noto Sans',system-ui,sans-serif; }
 .devlang button { height:28px; padding:0 10px; border:0; border-radius:7px; background:transparent; color:rgba(255,255,255,.6); cursor:pointer; font:inherit; letter-spacing:.04em; }
 .devlang button.on { background:#fff; color:#1A1A1A; }
+@media (max-width:639px) { .devlang { bottom:auto; top:84px; right:12px; } } /* phones: under the bar, clear of the CTA (dev-only toggle) */
 .sub { left:0; right:0; top:344px; margin:0; text-align:center; font-size:18px; line-height:28px; color:var(--k700); }
 
 /* centre: the figure inside its ring of sources */
@@ -443,8 +458,8 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 /* ─── Phone 390 (20.12, «хорошую моб версию»). Same parts, re-composed for 390×722:
    bar 358×56 (wordmark · compact CTA · menu), headline 56/52 (hy 34/42), sub 15/22 centred, statue + ring at ×0.62 centred
    (ring bleeds off the edges), the two cards as a pair over the shoulders (×0.86, ±3°). Hidden: badge, connectors, grid, desktop nav. */
-.oh.m { height:calc(744px * var(--oh-s,1)); }
-.oh.m .oh-stage { width:390px; height:744px; }
+.oh.m { height:calc(var(--m-h,744px) * var(--oh-s,1)); }
+.oh.m .oh-stage { width:390px; height:var(--m-h,744px); }
 .oh.m .hdr { left:16px; top:12px; width:358px; height:56px; padding:0 8px 0 18px; border-radius:16px; grid-template-columns:1fr auto; }
 .oh.m .nav, .oh.m .ghost, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states, .oh.m .hdr .hk-btn { display:none; }
 .oh.m .word { font-size:22px; line-height:28px; }
@@ -466,11 +481,10 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 /* bust + ring only (user 20.12: «убери карточки, оставь только кольцо… эффектно, как на вебе») —
    desktop proportions: bust 500 wide (×0.69 of 722), ring at the same spot on the head, ×0.57 */
 .oh.m .card { display:none; }
-.oh.m .scene { width:390px; height:744px; perspective:1370px; perspective-origin:335px 528px; }
-.oh.m .man { left:-55px; top:314px; width:500px; height:404px;
+.oh.m .scene { width:390px; height:var(--m-h,744px); perspective:1370px; perspective-origin:335px 528px; }
+.oh.m .man { left:var(--m-bl,-55px); top:var(--m-bt,314px); width:var(--m-bw,500px); height:var(--m-bh,404px);
   -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
 .oh.m .ringwrap { display:none; } /* user 20.12: «анимашку с кольцами убираем» — phone shows the bust alone */
-.oh.m.lang-hy .man { top:330px; }
 /* phone CTA */
-.mcta { left:47px; top:670px; width:296px; z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
+.mcta { left:47px; top:calc(var(--m-h,744px) - 72px); width:296px; z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
