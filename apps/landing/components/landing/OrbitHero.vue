@@ -95,6 +95,7 @@ function inner(k: string, x: any, W: string, H: number) {
 }
 
 const root = ref<HTMLElement | null>(null);
+const bar = ref<HTMLElement | null>(null); // fixed nav layer (teleported to body) — same scale as the stage
 const navLinks = ['product', 'pricing', 'blog', 'about'];
 const ind = reactive({ x: 0, w: 0, o: 0 });
 // offsetLeft/offsetWidth are layout values — unaffected by the stage's scale transform
@@ -118,8 +119,11 @@ onMounted(() => {
     const w = el.clientWidth, h = window.innerHeight, m = w < 640;
     isMobile.value = m; if (!m) menuOpen.value = false;
     const s = m ? w / 390 : Math.min(w / 1440, h / 1000);
-    el.style.setProperty('--oh-s', String(s));
-    el.style.setProperty('--oh-x', m ? '0px' : `${Math.max(0, (w - 1440 * s) / 2)}px`);
+    for (const t of [el, bar.value]) if (t) {
+      t.style.setProperty('--oh-s', String(s));
+      t.style.setProperty('--oh-x', m ? '0px' : `${Math.max(0, (w - 1440 * s) / 2)}px`);
+    }
+    document.documentElement.style.setProperty('--bar-h', `${Math.round((m ? 68 : 88) * s)}px`); // fixed bar bottom edge — sections below clear it
     if (!m) ensureRing?.();
     if (m) {
       const H = Math.max(560, Math.round(h / s));                        // stage height in 390-space
@@ -190,28 +194,36 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 </script>
 
 <template>
+  <!-- Nav bar stays on every screen (user 20.12: «нав бар всегда должен оставаться»): the bar lives in a fixed layer teleported
+       to body (the page scrolls/parallaxes the hero, which would carry it away), scaled exactly like the stage so it looks the same. -->
+  <Teleport to="body">
+    <div ref="bar" class="oh oh-bar" :class="['lang-' + lang, { still: isStill, m: isMobile }]">
+      <div class="oh-stage bar-stage">
+        <!-- Header v2 (19.12.2026, «современный хедер»): floating glass bar on the grid (96–1344), sliding hover pill in the nav,
+             ghost «Sign in», Button v4 (Default). Henaket base: 40h controls, 14/24 text, Noto Sans. -->
+        <header class="abs hdr in-nav">
+          <a class="brand" href="#"><span class="word">Femida</span></a>
+          <nav class="nav" aria-label="Main" @mouseleave="ind.o = 0">
+            <span class="nav-ind" :style="{ left: ind.x + 'px', width: ind.w + 'px', opacity: ind.o }" aria-hidden="true" />
+            <a v-for="l in navLinks" :key="l" href="#" @mouseenter="moveInd" @focus="moveInd" @blur="ind.o = 0">{{ t(l) }}</a>
+          </nav>
+          <div class="right">
+            <a class="ghost" :href="appUrl">{{ t('signin') }}</a>
+            <a class="hk-btn lg pri" :href="appUrl">{{ t('cta') }}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a>
+            <button v-if="isMobile" type="button" class="mnu" :aria-expanded="menuOpen" :aria-label="lang === 'hy' ? 'Մենյու' : 'Menu'" @click="menuOpen = !menuOpen">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path v-if="!menuOpen" d="M3 7h14M3 13h14" /><path v-else d="M5 5l10 10M15 5 5 15" /></svg>
+            </button>
+          </div>
+        </header>
+        <!-- phone menu sheet: the nav, under the bar (Sign in sits in the bar itself) -->
+        <nav v-if="isMobile && menuOpen" class="abs msheet" aria-label="Main">
+          <a v-for="l in navLinks" :key="l" href="#" @click="menuOpen = false">{{ t(l) }}</a>
+        </nav>
+      </div>
+    </div>
+  </Teleport>
   <section ref="root" class="oh" :class="['lang-' + lang, { still: isStill, m: isMobile }]" aria-labelledby="oh-title">
     <div class="oh-stage">
-      <!-- Header v2 (19.12.2026, «современный хедер»): floating glass bar on the grid (96–1344), sliding hover pill in the nav,
-           ghost «Sign in», Button v4 (Default). Henaket base: 40h controls, 14/24 text, Noto Sans. -->
-      <header class="abs hdr in-nav">
-        <a class="brand" href="#"><span class="word">Femida</span></a>
-        <nav class="nav" aria-label="Main" @mouseleave="ind.o = 0">
-          <span class="nav-ind" :style="{ left: ind.x + 'px', width: ind.w + 'px', opacity: ind.o }" aria-hidden="true" />
-          <a v-for="l in navLinks" :key="l" href="#" @mouseenter="moveInd" @focus="moveInd" @blur="ind.o = 0">{{ t(l) }}</a>
-        </nav>
-        <div class="right">
-          <a class="ghost" :href="appUrl">{{ t('signin') }}</a>
-          <a class="hk-btn lg pri" :href="appUrl">{{ t('cta') }}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a>
-          <button v-if="isMobile" type="button" class="mnu" :aria-expanded="menuOpen" :aria-label="lang === 'hy' ? 'Մենյու' : 'Menu'" @click="menuOpen = !menuOpen">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path v-if="!menuOpen" d="M3 7h14M3 13h14" /><path v-else d="M5 5l10 10M15 5 5 15" /></svg>
-          </button>
-        </div>
-      </header>
-      <!-- phone menu sheet: the nav, under the bar (Sign in sits in the bar itself) -->
-      <nav v-if="isMobile && menuOpen" class="abs msheet" aria-label="Main">
-        <a v-for="l in navLinks" :key="l" href="#" @click="menuOpen = false">{{ t(l) }}</a>
-      </nav>
 
       <h1 id="oh-title" class="abs h1" :class="lang"><span class="l1">{{ t('h1a') }}</span><span class="l2">{{ t('h1b') }}</span></h1>
       <p class="abs sub" v-html="t('sub')" />
@@ -516,4 +528,8 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 .oh.m .ringwrap { display:none; } /* phones: bust only, no ring (user 20.12) */
 /* phone CTA */
 .mcta { left:16px; top:calc(var(--m-h,744px) - 72px); width:358px; /* on the 16px grid, no arrow (user 20.12) */ z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
+/* fixed nav layer: no box of its own (clicks pass through), only the bar and the phone menu sheet take pointer events */
+.oh.oh-bar, .oh.oh-bar.m { position:fixed; left:0; top:0; width:100%; height:0; overflow:visible; background:none; z-index:60; pointer-events:none; }
+.oh.oh-bar .oh-stage.bar-stage { height:0; }
+.oh-bar .hdr, .oh-bar .msheet { pointer-events:auto; }
 </style>

@@ -195,25 +195,25 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 /* tokens of the Orbit page */
 .sc { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --k500:#9A9A9A; --line:rgba(26,26,26,.08); --bg:#F5F5F5; --soft:#F7F7F6;
   --b600:#2550B5; --b500:#2E61D2; --b50:#EEF3FD; --amber:#B4690E; --amber50:#FDF3E4; --red:#C2352C; --red50:#FCEDEC;
-  background:var(--bg); color:var(--k800); padding:48px 0 16px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
+  background:var(--bg); color:var(--k800); padding:calc(var(--bar-h, 68px) + 20px) 0 16px; /* clears the fixed nav bar (12+56 in 390-space) */ font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
 
 /* one screen: the card takes what the heading block leaves (100dvh − chrome), clamped */
-.sc { --card-h:clamp(320px, calc(100dvh - 342px), 460px); }
-.sc.lang-hy { --card-h:clamp(320px, calc(100dvh - 414px), 460px); }
+.sc { --card-h:clamp(300px, calc(100dvh - 342px - var(--bar-h, 68px) + 28px), 460px); }
+.sc.lang-hy { --card-h:clamp(300px, calc(100dvh - 414px - var(--bar-h, 68px) + 28px), 460px); }
 /* small phones (SE): swipe only, the peeking card already says «there is more» */
 @media (max-width: 639px) and (max-height: 720px) {
   .sc .arrows { display:none; }
-  .sc { --card-h:clamp(320px, calc(100dvh - 278px), 460px); }
-  .sc.lang-hy { --card-h:clamp(300px, calc(100dvh - 350px), 460px); }
+  .sc { --card-h:clamp(300px, calc(100dvh - 278px - var(--bar-h, 68px) + 28px), 460px); }
+  .sc.lang-hy { --card-h:clamp(250px, calc(100dvh - 350px - var(--bar-h, 68px) + 28px), 460px); }
 }
 @media (min-width: 640px) {
-  .sc { --card-h:clamp(380px, calc(100dvh - 396px), 540px); }
-  .sc.lang-hy { --card-h:clamp(380px, calc(100dvh - 406px), 540px); }
+  .sc { --card-h:clamp(360px, calc(100dvh - 356px - var(--bar-h, 88px)), 540px); }
+  .sc.lang-hy { --card-h:clamp(360px, calc(100dvh - 366px - var(--bar-h, 88px)), 540px); }
 }
 /* short laptop screens: tighter heading so the row still fits */
 @media (min-width: 640px) and (max-height: 820px) {
-  .sc { padding-top:40px; --card-h:clamp(360px, calc(100dvh - 338px), 540px); }
-  .sc.lang-hy { --card-h:clamp(360px, calc(100dvh - 348px), 540px); }
+  .sc { padding-top:calc(var(--bar-h, 88px) + 16px); --card-h:clamp(340px, calc(100dvh - 322px - var(--bar-h, 88px)), 540px); }
+  .sc.lang-hy { --card-h:clamp(340px, calc(100dvh - 332px - var(--bar-h, 88px)), 540px); }
   .sc .h2 { font-size:44px; line-height:46px; }
   .sc .h2.hy { font-size:32px; line-height:40px; }
   .sc .sub { margin-top:12px; font-size:15px; line-height:22px; }
@@ -337,7 +337,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 
 /* ── tablet / desktop */
 @media (min-width: 640px) {
-  .sc { padding:64px 0 16px; }
+  .sc { padding:calc(var(--bar-h, 88px) + 24px) 0 16px; } /* clears the fixed nav bar (16+72 at stage scale) */
   .h2 { font-size:56px; line-height:58px; }
   .h2.hy { font-size:40px; line-height:50px; }
   .sub { margin-top:16px; font-size:17px; line-height:26px; }
