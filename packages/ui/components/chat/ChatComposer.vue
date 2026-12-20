@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<{ variant?: 'hero' | 'dock'; placeholder?
 const emit = defineEmits<{ (e: 'lift', px: number): void; (e: 'ask', text: string): void }>();
 const { state, modeObj, send, stop } = useChat();
 const sfx = useUiSound(props.sound);
+const haptic = useHaptics(); // phones only: a tap on send, a tick when the answer starts, a double tick when it lands
 const reduce = ref(false);
 
 const text = ref('');
@@ -113,9 +114,10 @@ function onDrop(e: DragEvent) { e.preventDefault(); drag.value = false; takeFile
 
 // ------------------------------------------------------------ sending, stopping
 function submit() {
-  if (busy.value) { stop(); return; }
+  if (busy.value) { stop(); haptic.send(); return; }
   if (!text.value.trim() && !state.file) return;
   if (props.gate) { emit('ask', text.value.trim() || 'Please analyse the attached document.'); return; } // text stays in the field
+  haptic.send();
   sfx.whoosh(600, 2200, { dur: 0.3, gain: 0.05 });
   sfx.note(988, { dur: 0.2, gain: 0.05, at: 0.05 });
   send(text.value);
@@ -124,6 +126,15 @@ function submit() {
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy.value) submit(); }
 }
+// haptics follow the answer: first words → tick, done → double tick, refused / error → firmer double tap
+watch(() => { const m = state.messages[state.messages.length - 1]; return m && m.role === 'assistant' ? `${m.id}:${m.status}` : ''; }, (now, was) => {
+  if (props.gate || !now || now === was) return;
+  const [id, status] = now.split(':'); const [wasId, wasStatus] = (was || '').split(':');
+  if (id !== wasId && status !== 'searching' && status !== 'planning') return; // a chat opened on an old answer: stay still
+  if (status === 'streaming' && wasStatus !== 'streaming') haptic.start();
+  else if (status === 'done') haptic.done();
+  else if (status === 'refused' || status === 'error') haptic.alert();
+});
 // a soft chime when the answer lands
 watch(() => state.busy, (b, was) => {
   if (props.gate || b || !was) return;
