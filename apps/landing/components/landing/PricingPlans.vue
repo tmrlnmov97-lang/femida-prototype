@@ -4,7 +4,7 @@
 // Facts: prices (brief), plan descriptions + «Շուտով» + tax/AMD line (live site, hy/web-pricing.jpg), Davit = only plan on sale,
 // payment Visa/Mastercard/ArCa, 30 days. [PLACEHOLDER] headlines and feature lists are illustrative — the user asked for sample
 // content («пиши рандомный»); real per-plan features are [OPEN] for the CTO.
-// Look: light page, white cards with a hairline; Davit (on sale) = the dark card with the one blue action. PrimeIcons only.
+// Look: light page, white cards with a hairline; Davit (on sale) = the blue-tinted card with the one blue action. PrimeIcons only.
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
 type Lang = 'hy' | 'en';
@@ -81,7 +81,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
     </header>
 
     <div class="plans">
-      <article v-for="(p, i) in PLANS" :key="p.k" class="plan" :class="{ dark: !p.soon }" :style="{ '--i': i }">
+      <article v-for="(p, i) in PLANS" :key="p.k" class="plan" :class="{ pick: !p.soon }" :style="{ '--i': i }">
         <div class="top">
           <span class="name">{{ t(p.k + 'N') }}</span>
           <span class="tag" :class="p.soon ? 'grey' : 'blue'">{{ p.soon ? t('soon') : t('rec') }}</span>
@@ -121,7 +121,8 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 .plans { display:flex; flex-direction:column; gap:12px; max-width:1248px; margin:32px auto 0; padding:0 16px; }
 .plan { display:flex; flex-direction:column; padding:24px 22px 22px; border-radius:24px; background:#fff; border:1px solid var(--line);
   box-shadow:0 1px 2px rgba(26,26,26,.04), 0 10px 28px -14px rgba(26,26,26,.12); }
-.plan.dark { order:-1; background:#1A1A1A; border-color:#1A1A1A; color:#fff; box-shadow:0 2px 4px rgba(26,26,26,.10), 0 24px 48px -20px rgba(26,26,26,.45); }
+/* the plan on sale: a light blue-tinted card (user 20.12: «чёрный цвет не нравится»), as the ref's recommended card — flat tint, no gradient */
+.plan.pick { order:-1; background:#F3F6FD; border-color:rgba(46,97,210,.22); box-shadow:0 1px 2px rgba(26,26,26,.04), 0 18px 40px -22px rgba(46,97,210,.35); }
 
 .top { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:28px; }
 .name { font-size:17px; line-height:24px; font-weight:600; }
@@ -129,12 +130,11 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
   letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
 .lang-hy .tag { letter-spacing:.01em; text-transform:none; font-size:12px; font-weight:600; }
 .tag.grey { background:#EFEFEE; color:var(--k600); }
-.tag.blue { background:rgba(46,97,210,.22); color:#A9C1F5; }
+.tag.blue { background:rgba(46,97,210,.12); color:var(--b600); }
 
 .hl { margin:20px 0 0; font-size:26px; line-height:32px; font-weight:700; letter-spacing:-.02em; }
 .lang-hy .hl { font-size:22px; line-height:30px; letter-spacing:-.01em; }
 .desc { margin:8px 0 0; font-size:16px; line-height:24px; color:var(--k600); }
-.dark .desc { color:rgba(255,255,255,.64); }
 
 .act { display:flex; align-items:center; justify-content:center; gap:8px; height:52px; margin-top:24px; border-radius:999px; font-size:16px; line-height:20px;
   font-weight:600; text-decoration:none; white-space:nowrap; }
@@ -142,22 +142,20 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 .act.pri:hover { background:var(--b600); }
 .act.pri i { font-size:14px; transition:transform .25s ease; }
 .act.pri:hover i { transform:translateX(3px); }
-.act.pri:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.act.pri:focus-visible { outline:2px solid var(--b500); outline-offset:3px; }
 .act.off { border:1px solid rgba(26,26,26,.16); color:var(--k600); cursor:default; }
 
 .price { display:flex; align-items:baseline; gap:6px; margin:24px 0 0; }
 .num { font-size:44px; line-height:48px; font-weight:400; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
 .cur { font-size:22px; line-height:24px; }
 .per { margin-left:4px; font-size:16px; line-height:20px; color:var(--k600); }
-.dark .per { color:rgba(255,255,255,.64); }
 
 .feats { list-style:none; margin:20px 0 0; padding:0; display:flex; flex-direction:column; gap:14px; }
 .feats li { display:flex; align-items:flex-start; gap:14px; font-size:15px; line-height:22px; }
 .feats i { flex:0 0 20px; font-size:17px; line-height:22px; text-align:center; color:var(--k600); }
-.dark .feats i { color:#8FB0F2; }
+.pick .feats i { color:var(--b500); }
 
 .note { margin:auto 0 0; padding-top:24px; font-size:13px; line-height:19px; color:var(--k500); }
-.dark .note { color:rgba(255,255,255,.48); }
 
 /* scroll-linked arrival (reversible) */
 .head > * { --k:clamp(0, calc(var(--r, 1) * 1.7 - var(--d, 0)), 1); opacity:var(--k); transform:translate3d(0, calc((1 - var(--k)) * 40px), 0); }
@@ -179,7 +177,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 }
 @media (min-width: 1024px) {
   .plans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; }
-  .plan.dark { order:0; }
+  .plan.pick { order:0; }
   /* subgrid: name / headline / line / action / price / features / note share rows across the three cards → prices line up */
   .plans { grid-template-rows:repeat(7, auto); row-gap:0; }
   .plan { display:grid; grid-row:span 7; grid-template-rows:subgrid; align-content:start; }
