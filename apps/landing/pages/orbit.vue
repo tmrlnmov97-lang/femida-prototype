@@ -4,7 +4,7 @@ useHead({ title: 'femid.ai — Ask about Armenian law' });
 </script>
 
 <template>
-  <main class="orbit-page"><OrbitHero /></main>
+  <main class="orbit-page"><OrbitHero /><SourcesCarousel /></main>
 </template>
 
 <style scoped>

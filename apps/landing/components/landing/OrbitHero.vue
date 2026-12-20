@@ -52,7 +52,7 @@ const T: Record<string, Record<Lang, string>> = {
   answers: { hy: 'Պատասխաններ', en: 'Answers' }, answersN: { hy: 'Աղբյուրներով։', en: 'With sources.' },
   clarity: { hy: 'Պարզություն', en: 'Clarity' }, clarityN: { hy: 'Պարզ պատասխաններ։', en: 'Plain answers.' },
 };
-const lang = ref<Lang>('hy');
+const lang = useState<Lang>('landing-lang', () => 'hy'); // shared with the sections below the hero (SourcesCarousel)
 const t = (k: string) => T[k][lang.value];
 const showLang = ref(false);
 const isStill = ref(false);
