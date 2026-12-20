@@ -57,6 +57,7 @@ const t = (k: string) => T[k][lang.value];
 const showLang = ref(false);
 const isStill = ref(false);
 const isMobile = ref(false); // < 640px → the 390 layout (breakpoint scale 1440 / 1024 / 390)
+const isTab = ref(false); // 640–1023: compact fixed bar with the menu sheet
 const menuOpen = ref(false);
 function setLang(l: Lang) {
   lang.value = l;
@@ -125,13 +126,14 @@ onMounted(() => {
   // one screen with no scroll (user 20.12): CTA pinned 24px above the bottom, the bust fills the room between the sub and the CTA.
   fit = () => {
     const w = el.clientWidth, h = window.innerHeight, m = w < 640;
-    isMobile.value = m; if (!m) menuOpen.value = false;
+    isMobile.value = m; isTab.value = !m && w < 1024; if (!m && !isTab.value) menuOpen.value = false;
     const s = m ? w / 390 : Math.min(w / 1440, h / 1000);
     for (const t of [el, bar.value]) if (t) {
       t.style.setProperty('--oh-s', String(s));
       t.style.setProperty('--oh-x', m ? '0px' : `${Math.max(0, (w - 1440 * s) / 2)}px`);
     }
-    document.documentElement.style.setProperty('--bar-h', `${Math.round((m ? 68 : 88) * s)}px`); // fixed bar bottom edge — sections below clear it
+    // fixed bar bottom edge — sections below clear it. Desktop/tablet bar is unscaled, on the page grid (user 20.12 «нав бар по сетке»)
+    document.documentElement.style.setProperty('--bar-h', `${m ? Math.round(68 * s) : (w < 1280 ? 80 : 88)}px`);
     if (!m) ensureRing?.();
     if (m) {
       const H = Math.max(560, Math.round(h / s));                        // stage height in 390-space
@@ -203,9 +205,9 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 
 <template>
   <!-- Nav bar stays on every screen (user 20.12: «нав бар всегда должен оставаться»): the bar lives in a fixed layer teleported
-       to body (the page scrolls/parallaxes the hero, which would carry it away), scaled exactly like the stage so it looks the same. -->
+       to body (the page scrolls/parallaxes the hero, which would carry it away). Desktop/tablet: real size on the page grid; phone: 390-space. -->
   <Teleport to="body">
-    <div ref="bar" class="oh oh-bar" :class="['lang-' + lang, { still: isStill, m: isMobile }]">
+    <div ref="bar" class="oh oh-bar" :class="['lang-' + lang, { still: isStill, m: isMobile, tab: isTab }]">
       <div class="oh-stage bar-stage">
         <!-- Header v2 (19.12.2026, «современный хедер»): floating glass bar on the grid (96–1344), sliding hover pill in the nav,
              ghost «Sign in», Button v4 (Default). Henaket base: 40h controls, 14/24 text, Noto Sans. -->
@@ -218,13 +220,13 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
           <div class="right">
             <a class="ghost" :href="appUrl">{{ t('signin') }}</a>
             <a class="hk-btn lg pri" :href="appUrl">{{ t('cta') }}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a>
-            <button v-if="isMobile" type="button" class="mnu" :aria-expanded="menuOpen" :aria-label="lang === 'hy' ? 'Մենյու' : 'Menu'" @click="menuOpen = !menuOpen">
+            <button v-if="isMobile || isTab" type="button" class="mnu" :aria-expanded="menuOpen" :aria-label="lang === 'hy' ? 'Մենյու' : 'Menu'" @click="menuOpen = !menuOpen">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path v-if="!menuOpen" d="M3 7h14M3 13h14" /><path v-else d="M5 5l10 10M15 5 5 15" /></svg>
             </button>
           </div>
         </header>
         <!-- phone menu sheet: the nav, under the bar (Sign in sits in the bar itself) -->
-        <nav v-if="isMobile && menuOpen" class="abs msheet" aria-label="Main">
+        <nav v-if="(isMobile || isTab) && menuOpen" class="abs msheet" aria-label="Main">
           <a v-for="l in navLinks" :key="l" :href="navHref(l)" @click="navGo($event, l)">{{ t(l) }}</a>
         </nav>
       </div>
@@ -540,4 +542,22 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 .oh.oh-bar, .oh.oh-bar.m { position:fixed; left:0; top:0; width:100%; height:0; overflow:visible; background:none; z-index:60; pointer-events:none; }
 .oh.oh-bar .oh-stage.bar-stage { height:0; }
 .oh-bar .hdr, .oh-bar .msheet { pointer-events:auto; }
+/* desktop / tablet (user 20.12 «нав бар сделай по сетке»): the fixed bar no longer scales with the hero stage — it sits on the page grid
+   every section uses (max 1248, 24px gutters → 96px edges at 1440), at real size; phones keep the 390-space bar (16px edges = grid) */
+.oh.oh-bar:not(.m) .oh-stage.bar-stage { transform:none; width:100%; }
+.oh.oh-bar:not(.m) .hdr { left:max(24px, calc((100% - 1248px) / 2 + 24px)); width:min(1200px, calc(100% - 48px)); }
+@media (min-width: 1296px) { .oh.oh-bar:not(.m) .hdr { left:calc((100% - 1248px) / 2); width:1248px; } }
+/* tablet 640–1023: compact bar — logo · Sign in · CTA · menu; the nav moves into the sheet (as on phones), right under the bar */
+.oh.oh-bar.tab .nav { display:none; }
+.oh.oh-bar.tab .hdr { grid-template-columns:1fr auto; }
+.oh.oh-bar.tab .msheet { left:auto; right:24px; top:88px; width:280px; }
+@media (max-width: 1279px) {
+  .oh.oh-bar:not(.m) .hdr { height:64px; padding:0 8px 0 20px; }
+  .oh.oh-bar:not(.m) .word { font-size:22px; line-height:28px; }
+  .oh.oh-bar:not(.m) .nav { gap:0; }
+  .oh.oh-bar:not(.m) .nav a { height:40px; padding:8px 10px; font-size:14px; line-height:24px; }
+  .oh.oh-bar:not(.m) .nav-ind { height:40px; }
+  .oh.oh-bar:not(.m) .ghost { height:40px; padding:8px 14px; font-size:14px; }
+  .oh.oh-bar:not(.m) .hdr .hk-btn.lg { height:40px; padding:8px 16px; font-size:14px; }
+}
 </style>
