@@ -202,20 +202,15 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
    The row's cards stretch to the tallest one; tablet / desktop keep the one-screen height below. */
 /* small phones (SE): swipe only, the peeking card already says «there is more» */
 @media (max-width: 639px) and (max-height: 720px) { .sc .arrows { display:none; } }
-/* phones: the row is a one-row grid, so every card gets the tallest card's height in every browser (iOS Safari did not
-   stretch the flex row evenly — «один длинный, другой короткий», iPhone 18) */
-@media (max-width: 639px) {
-  .sc .track { display:grid; grid-auto-flow:column; grid-auto-columns:min(82vw, 320px); align-items:stretch; }
-  .sc .card { width:auto; height:100%; }
-}
-@media (min-width: 640px) {
-  .sc { --card-h:clamp(360px, calc(100dvh - 356px - var(--bar-h, 88px)), 540px); }
-  .sc.lang-hy { --card-h:clamp(360px, calc(100dvh - 366px - var(--bar-h, 88px)), 540px); }
-}
+/* every width: one grid for the whole row with three shared rows — title · text · mock. Each card is a subgrid over them,
+   so every title, every text and every mock («картинка») gets the tallest one's height: all mocks one height, all cards one
+   height, nothing cut, in every browser (iOS Safari cut the document mock and left them uneven — 20.12.2026). */
+.sc .track { display:grid; grid-auto-flow:column; grid-auto-columns:min(82vw, 320px); grid-template-rows:auto auto auto; column-gap:12px; row-gap:0; }
+.sc .card { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:0; width:auto; height:auto; }
+.sc .mock { margin:0 -23px 0 0; height:auto; align-self:stretch; }
 /* short laptop screens: tighter heading so the row still fits */
 @media (min-width: 640px) and (max-height: 820px) {
-  .sc { padding-top:calc(var(--bar-h, 88px) + 16px); --card-h:clamp(340px, calc(100dvh - 322px - var(--bar-h, 88px)), 540px); }
-  .sc.lang-hy { --card-h:clamp(340px, calc(100dvh - 332px - var(--bar-h, 88px)), 540px); }
+  .sc { padding-top:calc(var(--bar-h, 88px) + 16px); }
   .sc .h2 { font-size:44px; line-height:46px; }
   .sc .h2.hy { font-size:32px; line-height:40px; }
   .sc .sub { margin-top:12px; font-size:15px; line-height:22px; }
@@ -345,12 +340,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
   .sub { margin-top:16px; font-size:17px; line-height:26px; }
   .arrows { margin-top:24px; }
   .track { gap:16px; margin-top:32px; padding:0 max(24px, calc((100% - 1248px) / 2)) 24px; scroll-padding-inline:max(24px, calc((100% - 1248px) / 2)); }
-  .card { width:400px; height:var(--card-h); padding:32px 32px 0; }
+  .card { width:400px; padding:32px 32px 0; }
+  .sc .track { grid-auto-columns:400px; column-gap:16px; }
   .ct { font-size:24px; line-height:30px; }
   .cp { font-size:16px; line-height:24px; }
   .lang-hy .ct { font-size:21px; line-height:28px; }
   .lang-hy .cp { font-size:15px; line-height:23px; }
-  .mock { margin:auto -33px 0 8px; flex:0 1 316px; padding:20px 20px 0; gap:12px; font-size:13px; line-height:19px; }
+  .sc .mock { margin:0 -33px 0 8px; padding:20px 20px 20px; gap:12px; font-size:13px; line-height:19px; }
   .meta { font-size:12px; line-height:16px; }
 }
 </style>
