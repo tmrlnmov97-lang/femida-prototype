@@ -193,7 +193,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 
 <style scoped>
 /* tokens of the Orbit page */
-.sc { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --k500:#9A9A9A; --line:rgba(26,26,26,.08); --bg:#F5F5F5; --soft:#F0F0EE;
+.sc { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --k500:#9A9A9A; --line:rgba(26,26,26,.08); --bg:#F5F5F5; --soft:#F7F7F6;
   --b600:#2550B5; --b500:#2E61D2; --b50:#EEF3FD; --amber:#B4690E; --amber50:#FDF3E4; --red:#C2352C; --red50:#FCEDEC;
   background:var(--bg); color:var(--k800); padding:48px 0 16px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
 
@@ -250,7 +250,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 
 /* ── mock: a piece of the app, anchored to the bottom-right corner (like the reference) */
 .mock { position:relative; margin:auto -23px 0 0; flex:0 1 268px; min-height:0; padding:16px 16px 0; border-radius:16px 0 0 0; background:var(--soft);
-  border:solid rgba(26,26,26,.08); border-width:1px 0 0 1px; display:flex; flex-direction:column; gap:10px; overflow:hidden; font-size:12px; line-height:17px; }
+  box-shadow:inset 1px 1px 0 var(--line); display:flex; flex-direction:column; gap:10px; overflow:hidden; font-size:12px; line-height:17px; }
 .mock b { font-weight:600; color:var(--k800); }
 .meta { color:var(--k600); font-size:11px; line-height:15px; }
 .kick { font-size:9.5px; line-height:12px; font-weight:600; letter-spacing:.06em; color:var(--k500); }
