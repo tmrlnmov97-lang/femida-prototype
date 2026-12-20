@@ -25,7 +25,18 @@ const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
   return q ? chats.value.filter((c) => c.title.toLowerCase().includes(q) || c.caseName?.toLowerCase().includes(q)) : chats.value;
 });
-const byPeriod = computed(() => periods.map((p) => ({ p, items: filtered.value.filter((c) => c.period === p) })).filter((g) => g.items.length));
+/* Pinned chats sit in their own group on top (newest pin first), out of their date group; remembered per viewer */
+const pinned = ref<string[]>([]);
+const isPinned = (id: string) => pinned.value.includes(id);
+function togglePin(id: string) {
+  pinned.value = isPinned(id) ? pinned.value.filter((x) => x !== id) : [id, ...pinned.value];
+  try { localStorage.setItem('fd-pinned', JSON.stringify(pinned.value)); } catch {}
+}
+const byPeriod = computed(() => {
+  const pins = pinned.value.map((id) => filtered.value.find((c) => c.id === id)).filter((c): c is (typeof chats.value)[number] => !!c);
+  const rest = periods.map((p) => ({ p: p as string, items: filtered.value.filter((c) => c.period === p && !isPinned(c.id)) }));
+  return [{ p: 'Pinned', items: pins }, ...rest].filter((g) => g.items.length);
+});
 function clearSearch(e?: Event) { query.value = ''; (e?.target as HTMLInputElement | undefined)?.blur?.(); }
 function select(id: string) {
   const c = chats.value.find((x) => x.id === id);
@@ -48,10 +59,11 @@ const ready = useState('fd-chats-ready', () => false);
 
 const menu = ref();
 const menuChat = ref<string | null>(null);
-const menuItems = [
+const menuItems = computed(() => [
+  { label: menuChat.value && isPinned(menuChat.value) ? 'Unpin' : 'Pin', icon: 'pi pi-thumbtack', command: () => togglePin(menuChat.value!) },
   { label: 'Rename', icon: 'pi pi-pencil', command: () => startRename(menuChat.value!) },
-  { label: 'Delete chat', icon: 'pi pi-trash', class: 'fd-danger', command: () => { chats.value = chats.value.filter((c) => c.id !== menuChat.value); } },
-];
+  { label: 'Delete chat', icon: 'pi pi-trash', class: 'fd-danger', command: () => { const id = menuChat.value; chats.value = chats.value.filter((c) => c.id !== id); if (id && isPinned(id)) togglePin(id); } },
+]);
 function openMenu(e: Event, id: string) { menuChat.value = id; menu.value.toggle(e); }
 
 const editingId = ref<string | null>(null);
@@ -93,6 +105,7 @@ const closeFly = () => (flyout.value = null);
 
 onMounted(() => {
   try { Object.assign(open, JSON.parse(localStorage.getItem('fd-nav-open') || '{}')); } catch {}
+  try { const v = JSON.parse(localStorage.getItem('fd-pinned') || '[]'); if (Array.isArray(v)) pinned.value = v.filter((x) => typeof x === 'string'); } catch {}
   if (!ready.value) setTimeout(() => (ready.value = true), 500);
   document.addEventListener('pointerdown', onDocDown, true);
   document.addEventListener('keydown', onKey);
