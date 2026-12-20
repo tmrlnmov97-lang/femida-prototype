@@ -1,10 +1,9 @@
 <script setup lang="ts">
 // Footer (20.12.2026, «да делай футер»). Facts = the live footer (hy/web-home-4.jpg): tagline, «ՖԵՄԻԴԱ» ՍՊԸ · reg. no. 02337069,
 // femidai@femid.ai, legal links Terms · Pricing · Privacy · Personal data · Cancellation/refund · Contact, Visa / Mastercard / ArCa
-// (official marks pending [OPEN — CTO Q6], text chips until then). New: the site nav as a column, a closing wordmark.
+// (official marks pending [OPEN — CTO Q6], text chips until then). New: the site nav as a column.
 // Orbit style: white sheet with a hairline over the grey page, three link columns, hairline, legal line + payment chips,
-// the «Femida» wordmark (the header logo, set big) rising with the scroll.
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+// the bottom legal line closes the page (the big «Femida» wordmark was removed 20.12.2026 — user: «убери огромную надпись»).
 
 type Lang = 'hy' | 'en';
 const lang = useState<Lang>('landing-lang', () => 'hy');
@@ -41,23 +40,10 @@ function go(e: Event, href: string) {
   e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// scroll-linked arrival
-const root = ref<HTMLElement>();
-let sc: HTMLElement | null = null; let raf = 0;
-function tick() {
-  if (raf) return;
-  raf = requestAnimationFrame(() => {
-    raf = 0; const el = root.value; if (!el) return;
-    const vh = window.innerHeight, top = el.getBoundingClientRect().top;
-    el.style.setProperty('--r', Math.min(1, Math.max(0, (vh - top) / Math.min(vh * 0.9, el.offsetHeight))).toFixed(3));
-  });
-}
-onMounted(() => { sc = root.value?.closest('.orbit-page') as HTMLElement | null; (sc || window).addEventListener('scroll', tick, { passive: true }); window.addEventListener('resize', tick); tick(); });
-onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); window.removeEventListener('resize', tick); cancelAnimationFrame(raf); });
 </script>
 
 <template>
-  <footer ref="root" class="ft" :class="'lang-' + lang">
+  <footer class="ft" :class="'lang-' + lang">
     <div class="in">
       <div class="top">
         <div class="lead">
@@ -87,7 +73,6 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
         <ul class="marks" aria-label="Visa, Mastercard, ArCa"><li>VISA</li><li>Mastercard</li><li>ArCa</li></ul>
       </div>
     </div>
-    <p class="mark" aria-hidden="true"><span v-for="(c, i) in 'Femida'" :key="i" :style="{ '--i': i }">{{ c }}</span></p>
   </footer>
 </template>
 
@@ -124,12 +109,7 @@ a:focus-visible { outline:2px solid #2E61D2; outline-offset:3px; border-radius:4
 .marks { display:flex; gap:8px; margin:0; padding:0; list-style:none; }
 .marks li { padding:4px 10px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--line); font-size:12px; line-height:16px; font-weight:600; color:var(--k800); letter-spacing:.02em; }
 
-/* closing wordmark — the header logo, set big; letters rise with the scroll */
-.mark { display:flex; justify-content:center; margin:8px 0 0; font-weight:700; letter-spacing:-.05em; line-height:.78;
-  font-size:min(28vw, 372px); user-select:none; padding-bottom:.08em; color:#ECECEB; }
-.mark span { --k:clamp(0, calc(var(--r, 1) * 1.5 - .35 - var(--i) * .06), 1); display:inline-block;
-  opacity:clamp(0, calc(var(--k) * 1.3), 1); transform:translate3d(0, calc((1 - var(--k)) * 45%), 0); }
-@media (prefers-reduced-motion: reduce) { .mark span { opacity:1; transform:none; } .btn, .col a { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .col a { transition:none; } }
 
 /* tablet / desktop: lead left, columns right */
 @media (min-width: 768px) {
@@ -138,13 +118,12 @@ a:focus-visible { outline:2px solid #2E61D2; outline-offset:3px; border-radius:4
   .lead, .cols { grid-column:1 / -1; }
   .cols { grid-template-columns:repeat(3, max-content); column-gap:64px; margin-top:40px; }
   .col:last-child { grid-column:auto; }
-  .bottom { flex-direction:row; align-items:center; justify-content:space-between; margin-top:48px; }
+  .bottom { flex-direction:row; align-items:center; justify-content:space-between; margin-top:48px; padding-bottom:72px; } /* clears the floating HY/EN switch */
 }
 @media (min-width: 1024px) {
   .in { padding:64px 24px 0; }
   .lead { grid-column:1 / span 4; }
   .cols { grid-column:5 / -1; justify-content:end; margin-top:0; }
-  .mark { margin-top:16px; }
 }
 @media (min-width: 1296px) { .in { padding-left:0; padding-right:0; } }
 </style>
