@@ -5,6 +5,7 @@
 // payment Visa/Mastercard/ArCa, 30 days. [PLACEHOLDER] headlines and feature lists are illustrative — the user asked for sample
 // content («пиши рандомный»); real per-plan features are [OPEN] for the CTO.
 // Look: light page, white cards with a hairline; Davit (on sale) = the blue-tinted card with the one blue action. PrimeIcons only.
+// Phone / tablet (20.12, «сделай нормальную моб версию»): plan switcher + swipe row in the desktop order, opened on Davit.
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
 type Lang = 'hy' | 'en';
@@ -69,8 +70,25 @@ function tick() {
     el.style.setProperty('--r', Math.min(1, Math.max(0, (vh - top) / (vh * 0.7))).toFixed(3));
   });
 }
-onMounted(() => { sc = root.value?.closest('.orbit-page') as HTMLElement | null; (sc || window).addEventListener('scroll', tick, { passive: true }); window.addEventListener('resize', tick); tick(); });
-onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); window.removeEventListener('resize', tick); cancelAnimationFrame(raf); });
+// phone / tablet (< 1024): the cards are a swipe row in the desktop order, opened on Davit; the plan switcher above follows the swipe
+const track = ref<HTMLElement>();
+const cur = ref(2);
+const isRow = () => !!track.value && getComputedStyle(track.value).overflowX === 'auto';
+function cardLeft(i: number) { const t = track.value!, c = t.children[i] as HTMLElement; return c.offsetLeft - (t.clientWidth - c.offsetWidth) / 2; }
+function show(i: number, smooth = true) { if (!isRow()) return; track.value!.scrollTo({ left: cardLeft(i), behavior: smooth ? 'smooth' : 'auto' }); cur.value = i; }
+let raf2 = 0;
+function onTrack() {
+  if (raf2) return;
+  raf2 = requestAnimationFrame(() => {
+    raf2 = 0; const t = track.value; if (!t) return;
+    const mid = t.scrollLeft + t.clientWidth / 2; let best = 0, d = Infinity;
+    [...t.children].forEach((c, i) => { const e = c as HTMLElement, dd = Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid); if (dd < d) { d = dd; best = i; } });
+    cur.value = best;
+  });
+}
+const onResize = () => { tick(); show(cur.value, false); };
+onMounted(() => { sc = root.value?.closest('.orbit-page') as HTMLElement | null; (sc || window).addEventListener('scroll', tick, { passive: true }); window.addEventListener('resize', onResize); tick(); show(2, false); });
+onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); window.removeEventListener('resize', onResize); cancelAnimationFrame(raf); cancelAnimationFrame(raf2); });
 </script>
 
 <template>
@@ -80,7 +98,12 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
       <p class="sub" v-html="t('sub')" />
     </header>
 
-    <div class="plans">
+    <div class="seg" role="tablist" :aria-label="t('h1') + ' ' + t('h2')" :style="{ '--c': cur }">
+      <span class="seg-ind" aria-hidden="true" />
+      <button v-for="(p, i) in PLANS" :key="p.k" type="button" role="tab" :aria-selected="cur === i" :class="{ on: cur === i }" @click="show(i)">{{ t(p.k + 'N') }}</button>
+    </div>
+
+    <div ref="track" class="plans" @scroll.passive="onTrack">
       <article v-for="(p, i) in PLANS" :key="p.k" class="plan" :class="{ pick: !p.soon }" :style="{ '--i': i }">
         <div class="top">
           <span class="name">{{ t(p.k + 'N') }}</span>
@@ -117,12 +140,25 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 .h2.hy .l2 { font-style:normal; font-weight:500; }
 .sub { margin:14px auto 0; max-width:560px; font-size:15px; line-height:22px; color:var(--k600); }
 
-/* cards — phone: stacked, the plan on sale first */
-.plans { display:flex; flex-direction:column; gap:12px; max-width:1248px; margin:32px auto 0; padding:0 16px; }
+/* plan switcher (phone / tablet only) — a grey track with a white pill that slides to the current plan */
+.seg { position:relative; display:grid; grid-template-columns:repeat(3, 1fr); width:min(100% - 40px, 420px); margin:28px auto 0; padding:4px;
+  border-radius:999px; background:#EAEAE9; }
+.seg-ind { position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 3); border-radius:999px; background:#fff;
+  box-shadow:0 1px 2px rgba(26,26,26,.08), 0 2px 8px -2px rgba(26,26,26,.10); transform:translateX(calc(var(--c) * 100%)); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+.seg button { position:relative; height:40px; padding:0 6px; border:0; background:none; border-radius:999px; cursor:pointer; font:inherit;
+  font-size:14px; font-weight:600; color:var(--k600); white-space:nowrap; transition:color .2s ease; }
+.seg button.on { color:var(--k800); }
+.seg button:focus-visible { outline:2px solid var(--b500); outline-offset:2px; }
+
+/* cards — phone / tablet: a swipe row (desktop order), snapped to the centre, the neighbours peek in */
+.plans { display:flex; gap:12px; max-width:1248px; margin:16px auto 0; padding:4px 32px 24px; overflow-x:auto; scroll-snap-type:x mandatory;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.plans::-webkit-scrollbar { display:none; }
+.plans > .plan { flex:0 0 min(100% - 0px, 400px); scroll-snap-align:center; scroll-snap-stop:always; }
 .plan { display:flex; flex-direction:column; padding:24px 22px 22px; border-radius:24px; background:#fff; border:1px solid var(--line);
   box-shadow:0 1px 2px rgba(26,26,26,.04), 0 10px 28px -14px rgba(26,26,26,.12); }
 /* the plan on sale: a light blue-tinted card (user 20.12: «чёрный цвет не нравится»), as the ref's recommended card — flat tint, no gradient */
-.plan.pick { order:-1; background:#F3F6FD; border-color:rgba(46,97,210,.22); box-shadow:0 1px 2px rgba(26,26,26,.04), 0 18px 40px -22px rgba(46,97,210,.35); }
+.plan.pick { background:#F3F6FD; border-color:rgba(46,97,210,.22); box-shadow:0 1px 2px rgba(26,26,26,.04), 0 18px 40px -22px rgba(46,97,210,.35); }
 
 .top { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:28px; }
 .name { font-size:17px; line-height:24px; font-weight:600; }
@@ -157,6 +193,19 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 
 .note { margin:auto 0 0; padding-top:24px; font-size:13px; line-height:19px; color:var(--k500); }
 
+/* phone: a tighter card so one plan reads in about a screen */
+@media (max-width: 639px) {
+  .plan { padding:22px 20px 20px; border-radius:22px; }
+  .hl { margin-top:16px; font-size:24px; line-height:30px; }
+  .lang-hy .hl { font-size:20px; line-height:28px; }
+  .desc { font-size:15px; line-height:22px; }
+  .act { height:48px; margin-top:20px; font-size:15px; }
+  .price { margin-top:20px; }
+  .num { font-size:40px; line-height:44px; }
+  .feats { margin-top:16px; gap:12px; }
+  .note { padding-top:20px; }
+}
+
 /* scroll-linked arrival (reversible) */
 .head > * { --k:clamp(0, calc(var(--r, 1) * 1.7 - var(--d, 0)), 1); opacity:var(--k); transform:translate3d(0, calc((1 - var(--k)) * 40px), 0); }
 .sub { --d:.15; }
@@ -170,14 +219,16 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
   .h2 { font-size:56px; line-height:60px; }
   .h2.hy { font-size:40px; line-height:52px; }
   .sub { margin-top:16px; font-size:17px; line-height:26px; }
-  .plans { margin-top:48px; padding:0 24px; }
+  .seg { margin-top:40px; }
+  .plans { margin-top:20px; padding:4px 24px 28px; }
   .plan { padding:32px 32px 28px; }
   .hl { font-size:30px; line-height:36px; }
   .lang-hy .hl { font-size:24px; line-height:32px; }
 }
 @media (min-width: 1024px) {
-  .plans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; }
-  .plan.pick { order:0; }
+  .seg { display:none; }
+  .plans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-top:48px; padding:0 24px; overflow:visible; scroll-snap-type:none; }
+  .plans > .plan { flex:none; }
   /* subgrid: name / headline / line / action / price / features / note share rows across the three cards → prices line up */
   .plans { grid-template-rows:repeat(7, auto); row-gap:0; }
   .plan { display:grid; grid-row:span 7; grid-template-rows:subgrid; align-content:start; }

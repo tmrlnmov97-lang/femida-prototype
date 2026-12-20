@@ -2,8 +2,9 @@
 // Section 5 «FAQ» (20.12.2026, «давай сделаем FAQ»). Content = the old landing's FAQ (facts from the brief / live site: sources,
 // refusal, 25 MB encrypted files, card data only at the bank, trial, organisations + Counsel) + one on credits (CLAUDE.md:
 // one counter, one meaning — remaining; 1 question = 1 credit is [ASSUMPTION]). Mail femidai@femid.ai from the live site.
-// Layout as the old landing, in the Orbit style: desktop — heading + mail on the left (sticky), hairline accordion on the right;
-// phone — stacked. Answers open with a height animation (grid 0fr → 1fr), the + turns into ×. One open at a time.
+// v2 (20.12, user ref «fag сделай в таком формате»): centred big heading + sub with the mail inline (underlined), full-width
+// list below — rows split by hairlines, a thin + on the right (no circle), all closed at start. Light Orbit theme kept.
+// Answers open with a height animation (grid 0fr → 1fr), the + turns into ×. One open at a time.
 // Scroll-linked arrival like the other sections.
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
@@ -11,9 +12,9 @@ type Lang = 'hy' | 'en';
 const lang = useState<Lang>('landing-lang', () => 'hy');
 
 const T: Record<string, Record<Lang, string>> = {
-  h1: { hy: 'Հարցեր', en: 'Questions,' },
-  h2: { hy: 'և պատասխաններ։', en: 'answered.' },
-  more: { hy: 'Ուրիշ հարց ունե՞ք։ Գրեք մեզ, և&nbsp;մենք&nbsp;կպատասխանենք։', en: 'Something else? Write to us and we’ll&nbsp;answer.' },
+  h1: { hy: 'Հաճախ տրվող', en: 'Frequently asked' },
+  h2: { hy: 'հարցեր', en: 'questions' },
+  sub: { hy: 'Այստեղ պատասխանել ենք ամենահաճախ տրվող հարցերին։ Եթե ձերը չգտաք, գրեք&nbsp;մեզ՝', en: 'Here are the answers to the questions we hear most. If yours isn’t here, write to&nbsp;us:' },
 };
 const FAQ: { q: Record<Lang, string>; a: Record<Lang, string> }[] = [
   { q: { hy: 'Որտեղի՞ց են վերցվում պատասխանները։', en: 'Where do the answers come&nbsp;from?' },
@@ -35,7 +36,7 @@ const FAQ: { q: Record<Lang, string>; a: Record<Lang, string> }[] = [
          en: 'Yes. Organisations get shared seats and invites, and Counsel mode works under an organisation&nbsp;contract.' } },
 ];
 const t = (k: string) => T[k][lang.value];
-const open = ref<number | null>(0);
+const open = ref<number | null>(null);
 const toggle = (i: number) => { open.value = open.value === i ? null : i; };
 
 // scroll-linked arrival
@@ -58,8 +59,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
     <div class="in">
       <div class="intro">
         <h2 id="fq-title" class="h2" :class="lang"><span class="l1">{{ t('h1') }}</span> <span class="l2">{{ t('h2') }}</span></h2>
-        <p class="more" v-html="t('more')" />
-        <a class="mail" href="mailto:femidai@femid.ai">femidai@femid.ai<i class="pi pi-arrow-right" /></a>
+        <p class="sub"><span v-html="t('sub')" /> <a class="mail" href="mailto:femidai@femid.ai">femidai@femid.ai</a></p>
       </div>
 
       <div class="list">
@@ -80,71 +80,63 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 </template>
 
 <style scoped>
-.fq { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --line:rgba(26,26,26,.12); --b600:#2550B5; --b500:#2E61D2;
-  background:#F5F5F5; color:var(--k800); padding:64px 0 96px; scroll-margin-top:24px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
-.in { max-width:1248px; margin:0 auto; padding:0 20px; }
+.fq { --k800:#1A1A1A; --k600:#747474; --line:rgba(26,26,26,.12); --b500:#2E61D2;
+  background:#F5F5F5; color:var(--k800); padding:72px 0 96px; scroll-margin-top:24px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
+.in { max-width:1040px; margin:0 auto; padding:0 20px; }
 
-/* intro (phone: centred on top) */
+/* intro — centred, big */
 .intro { text-align:center; }
-.h2 { margin:0; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:40px; line-height:44px; letter-spacing:-.02em; }
+.h2 { margin:0; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:48px; line-height:48px; letter-spacing:-.025em; text-wrap:balance; }
 .h2 .l2 { font-style:italic; }
-.h2.hy { font-family:'Noto Serif Armenian','Noto Serif',serif; font-size:30px; line-height:38px; letter-spacing:-.01em; }
+.h2.hy { font-family:'Noto Serif Armenian','Noto Serif',serif; font-size:34px; line-height:42px; letter-spacing:-.01em; }
 .h2.hy .l2 { font-style:normal; font-weight:500; }
-.more { margin:14px auto 0; max-width:420px; font-size:15px; line-height:22px; color:var(--k600); }
-.mail { display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-size:15px; line-height:22px; font-weight:600; color:var(--b600); text-decoration:none; }
-.mail i { font-size:12px; transition:transform .25s ease; }
-.mail:hover i { transform:translateX(3px); }
+.sub { margin:20px auto 0; max-width:720px; font-size:16px; line-height:26px; color:var(--k600); text-wrap:pretty; }
+.mail { color:var(--k800); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; text-decoration-color:rgba(26,26,26,.4);
+  transition:text-decoration-color .2s ease; white-space:nowrap; }
+.mail:hover { text-decoration-color:currentColor; }
 .mail:focus-visible { outline:2px solid var(--b500); outline-offset:3px; border-radius:4px; }
 
-/* accordion — hairlines, + → × */
-.list { margin-top:32px; border-top:1px solid var(--line); }
+/* list — full width, hairline under every row, thin + */
+.list { margin-top:48px; }
 .item { border-bottom:1px solid var(--line); }
 .qh { margin:0; font:inherit; }
-.q { width:100%; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px 0; border:0; background:none; cursor:pointer;
-  text-align:left; font:inherit; font-size:17px; line-height:24px; font-weight:600; color:var(--k800); letter-spacing:-.01em; }
-.lang-hy .q { font-size:16px; line-height:24px; }
+.q { width:100%; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 0; border:0; background:none; cursor:pointer;
+  text-align:left; font:inherit; font-size:17px; line-height:24px; font-weight:500; color:var(--k800); }
 .q:focus-visible { outline:2px solid var(--b500); outline-offset:4px; border-radius:6px; }
-.pm { position:relative; flex:0 0 32px; width:32px; height:32px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1px var(--line); transition:background .2s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
-.pm::before, .pm::after { content:''; position:absolute; left:50%; top:50%; width:12px; height:1.6px; margin:-.8px 0 0 -6px; border-radius:1px; background:var(--k800); }
+.pm { position:relative; flex:0 0 18px; width:18px; height:18px; transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+.pm::before, .pm::after { content:''; position:absolute; left:0; top:50%; width:18px; height:1.5px; margin-top:-.75px; border-radius:1px; background:var(--k800); }
 .pm::after { transform:rotate(90deg); }
-.q:hover .pm { background:#EDEDEC; }
-.open .pm { transform:rotate(45deg); background:var(--k800); }
-.open .pm::before, .open .pm::after { background:#fff; }
+.q:hover .pm { transform:rotate(90deg); }
+.open .pm, .open .q:hover .pm { transform:rotate(45deg); }
 .a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1); }
 .open .a { grid-template-rows:1fr; }
 .a-in { overflow:hidden; }
-.a p { margin:0; padding:0 52px 22px 0; font-size:15px; line-height:24px; color:var(--k600); opacity:0; transform:translateY(-6px); transition:opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+.a p { margin:0; max-width:760px; padding:0 42px 24px 0; font-size:15px; line-height:24px; color:var(--k600); opacity:0; transform:translateY(-6px); transition:opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
 .open .a p { opacity:1; transform:none; transition-delay:.08s; }
 
 /* scroll-linked arrival (reversible) */
 .intro > * { --k:clamp(0, calc(var(--r, 1) * 1.7 - var(--d, 0)), 1); opacity:var(--k); transform:translate3d(0, calc((1 - var(--k)) * 40px), 0); }
-.more { --d:.12; } .mail { --d:.2; }
-.item { --k:clamp(0, calc(var(--r, 1) * 1.6 - .25 - var(--i, 0) * .07), 1); opacity:clamp(0, calc(var(--k) * 1.4), 1); transform:translate3d(0, calc((1 - var(--k)) * 32px), 0); }
+.sub { --d:.12; }
+.item { --k:clamp(0, calc(var(--r, 1) * 1.6 - .3 - var(--i, 0) * .07), 1); opacity:clamp(0, calc(var(--k) * 1.4), 1); transform:translate3d(0, calc((1 - var(--k)) * 32px), 0); }
 @media (prefers-reduced-motion: reduce) { .intro > *, .item { opacity:1; transform:none; } .a, .a p, .pm { transition:none; } }
 
-/* desktop: heading + mail on the left (sticky), accordion on the right — 4 / 8 of the 12-col grid */
-@media (min-width: 1024px) {
-  .fq { padding:104px 0 128px; scroll-margin-top:0; }
-  .in { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:24px; padding:0 24px; }
-  .intro { grid-column:1 / span 4; text-align:left; align-self:start; position:sticky; top:calc(var(--bar-h, 88px) + 32px); }
-  .h2 { font-size:56px; line-height:58px; }
-  .h2.hy { font-size:40px; line-height:50px; }
-  .h2 .l1, .h2 .l2 { display:block; }
-  .more { margin:20px 0 0; font-size:17px; line-height:26px; }
-  .mail { margin-top:16px; font-size:16px; }
-  .list { grid-column:6 / span 7; margin-top:0; }
-  .q { padding:24px 0; font-size:19px; line-height:28px; }
-  .lang-hy .q { font-size:17px; line-height:26px; }
-  .a p { font-size:16px; line-height:26px; padding-bottom:26px; }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 640px) {
   .fq { padding:96px 0 112px; }
-  .in { max-width:760px; padding:0 24px; }
-  .h2 { font-size:56px; line-height:60px; }
-  .h2.hy { font-size:40px; line-height:52px; }
-  .more { font-size:17px; line-height:26px; }
-  .list { margin-top:40px; }
-  .q { font-size:18px; line-height:26px; }
+  .in { padding:0 32px; }
+  .h2 { font-size:72px; line-height:70px; }
+  .h2.hy { font-size:48px; line-height:58px; }
+  .sub { margin-top:24px; font-size:18px; line-height:28px; }
+  .list { margin-top:64px; }
+  .q { padding:26px 0; font-size:18px; line-height:26px; }
+  .a p { font-size:16px; line-height:26px; padding-bottom:28px; }
 }
-@media (min-width: 1296px) { .in { padding:0; } }
+@media (min-width: 1024px) {
+  .fq { padding:120px 0 136px; scroll-margin-top:0; }
+  .h2 { font-size:96px; line-height:90px; }
+  .h2.hy { font-size:60px; line-height:72px; }
+  .h2 .l1, .h2 .l2 { display:block; }
+  .sub { font-size:19px; line-height:30px; }
+  .list { margin-top:80px; }
+  .q { padding:30px 0; font-size:19px; line-height:28px; }
+}
 </style>
