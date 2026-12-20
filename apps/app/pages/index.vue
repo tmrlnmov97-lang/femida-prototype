@@ -142,7 +142,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
                 <OutOfQuestions v-if="outOfQuestions" />
                 <ChatComposer v-else ref="dockComposer" variant="dock" :placeholder="isEmpty ? 'Ask a legal question or attach a document…' : 'Ask a follow-up…'" />
                 <SkipClarifying v-if="!outOfQuestions" />
-                <p v-if="isEmpty" class="trust"><i class="pi pi-shield" />Answers cite legislation, court practice and ECHR decisions. No source — no&nbsp;answer.</p>
               </template>
             </div>
           </div>
@@ -185,8 +184,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 .dock { position: relative; z-index: 5; padding: 0 24px 20px; }
 .dock::before { content: ''; position: absolute; left: 0; right: 0; top: -40px; height: 40px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--chat-bg, var(--fd-bg))); }
 .dock.empty::before { display: none; }
-.trust { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; color: var(--fd-muted); text-align: center; font: 400 14px/19px var(--fd-font-sans); }
-.trust .pi { color: var(--fd-accent-text); font-size: 12px; }
 .case-ctx {
   display: inline-flex; align-items: center; gap: 10px; justify-self: start; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border-radius: 999px;
   background: var(--fd-accent-soft); color: var(--fd-ink); font: 400 14px/20px var(--fd-font-sans);
@@ -210,8 +207,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 }
 /* phone: drawer nav, sources as a bottom sheet */
 @media (max-width: 767px) {
-  .trust { display: block; max-width: 320px; margin: 2px auto 0; text-wrap: balance; }
-  .trust .pi { margin-right: 6px; vertical-align: -1px; }
   .conversation { padding: 0 16px; }
   .thread { padding-top: 20px; }
   .dock { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }
