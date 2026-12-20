@@ -11,5 +11,6 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', pathPrefix: false }],
   // Where "Log out" leaves to — the website (apps/landing).
   runtimeConfig: { public: { siteUrl } },
-  app: { head: { title: 'Femida redesign — Chat prototype' } },
+  // light (the Orbit palette) is the default theme since 20.12.2026; the top-bar switch still turns dark on
+  app: { head: { title: 'Femida redesign — Chat prototype', htmlAttrs: { class: 'fd-light' } } },
 });

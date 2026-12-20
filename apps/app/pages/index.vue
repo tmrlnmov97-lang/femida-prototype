@@ -25,7 +25,6 @@ const crumbs = computed(() => (state.caseCtx
   ? [{ label: 'My cases', to: '/cases' }, { label: state.caseCtx.name, to: `/cases/${state.caseCtx.id}` }, { label: state.chatTitle || 'New chat' }]
   : undefined));
 const sourcesLoading = computed(() => !!lastAssistant.value && ['searching', 'deep', 'streaming'].includes(lastAssistant.value.status));
-const modeLabel = (id: string) => MODES.find((m) => m.id === id)?.label;
 
 /* Scrolling, like ChatGPT / Claude today: a new question moves to the top of the view and the answer is written below it.
    Nothing auto-scrolls while it streams, so the text never jumps. A spacer under the thread gives the question room to
@@ -108,34 +107,42 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
             @new-chat="newChat()" @sources="state.sourcesOpen = !sourcesVisible">
         <div class="column">
           <div ref="scroller" class="scroll conversation" @scroll.passive="onScroll" @wheel.passive="release" @touchmove.passive="release" @keydown="onKey" @pointerdown="onPointer">
-            <ChatEmpty v-if="isEmpty" />
+            <ChatEmpty v-if="isEmpty" @pick="dockComposer?.prefill($event)" />
             <div v-else ref="thread" class="thread">
               <template v-for="m in state.messages" :key="m.id">
                 <div v-if="m.role === 'user'" class="user-msg">
-                  <div class="bubble t-body">
-                    <span v-if="m.file" class="file-ref t-caption"><i class="pi pi-paperclip" />{{ m.file }}</span>
-                    {{ m.text }}
+                  <!-- the attached file flies up into the message as the same chip it was in the composer -->
+                  <div v-if="m.file" class="file-chip">
+                    <span class="kind" :class="/\.pdf$/i.test(m.file) ? 'pdf' : 'doc'"><AiIco :name="/\.pdf$/i.test(m.file) ? 'pdf' : 'doc'" :size="15" /></span>
+                    <span class="fc-text"><span class="fc-name">{{ m.file }}</span><span class="fc-meta">{{ /\.pdf$/i.test(m.file) ? 'PDF' : 'File' }} · encrypted</span></span>
                   </div>
-                  <span class="t-caption muted mode"><i class="pi pi-sparkles" />{{ modeLabel(m.mode) }}</span>
+                  <div class="bubble">{{ m.text }}</div>
                 </div>
                 <AnswerMessage v-else :msg="m" />
               </template>
             </div>
             <div v-if="!isEmpty" ref="tail" class="tail" aria-hidden="true" />
           </div>
-          <div v-if="!isEmpty" class="dock">
+          <div class="dock" :class="{ empty: isEmpty }">
             <Transition name="fade">
               <button v-if="below && !planWaiting" class="to-bottom" aria-label="Scroll to the end of the answer" v-tooltip.top="'Scroll down'" @click="toBottom"><i class="pi pi-arrow-down" /></button>
             </Transition>
             <div class="dock-inner">
+              <!-- Asked from My cases: the answer will use this case's documents -->
+              <div v-if="isEmpty && state.caseCtx" class="case-ctx">
+                <i class="pi pi-briefcase" />
+                <span>Asking in <b>{{ state.caseCtx.name }}</b><template v-if="state.caseCtx.docs"> · answers use its {{ state.caseCtx.docs === 1 ? 'document' : `${state.caseCtx.docs} documents` }}</template></span>
+                <button aria-label="Ask outside the case" v-tooltip.top="'Ask outside the case'" @click="state.caseCtx = null"><i class="pi pi-times" /></button>
+              </div>
               <div v-if="low" class="low t-body-sm"><i class="pi pi-database" />{{ state.remaining }} of {{ LIMIT }} credits left<a href="#" class="t-label" @click.prevent>View plans</a></div>
               <!-- Plan first: the questions and "Would you like to proceed?" take the composer's place, like in Claude -->
               <PlanQuestions v-if="lastAssistant?.status === 'asking'" :key="'q' + lastAssistant.id" :msg="lastAssistant" />
               <PlanProceed v-else-if="lastAssistant?.status === 'plan'" :key="`p${lastAssistant.id}-${lastAssistant.revisions?.length || 0}`" :msg="lastAssistant" />
               <template v-else>
                 <OutOfQuestions v-if="outOfQuestions" />
-                <ChatComposer v-else ref="dockComposer" variant="dock" placeholder="Ask a follow-up…" />
+                <ChatComposer v-else ref="dockComposer" variant="dock" :placeholder="isEmpty ? 'Ask a legal question or attach a document…' : 'Ask a follow-up…'" />
                 <SkipClarifying v-if="!outOfQuestions" />
+                <p v-if="isEmpty" class="trust"><i class="pi pi-shield" />Answers cite legislation, court practice and ECHR decisions. No source — no&nbsp;answer.</p>
               </template>
             </div>
           </div>
@@ -153,7 +160,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 <style scoped>
 .column { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .conversation { flex: 1; display: flex; flex-direction: column; padding: 0 24px; overflow-anchor: none; } /* we place the scroll ourselves */
-.thread { display: flex; flex-direction: column; gap: 32px; width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 0 24px; animation: appear .22s ease both; }
+.thread { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 0 24px; animation: appear .22s ease both; }
 .tail { flex-shrink: 0; }
 /* the first question: the thread and the docked composer fade in instead of snapping from the centred hero */
 @keyframes appear { from { opacity: 0; } }
@@ -165,12 +172,31 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 .to-bottom .pi { font-size: 13px; }
 .fade-enter-active, .fade-leave-active { transition: opacity .15s ease, transform .15s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(4px); }
-.user-msg { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.bubble { max-width: 560px; padding: 12px 16px; border-radius: 16px 16px 4px 16px; background: var(--fd-panel-2); color: var(--fd-ink); }
-.file-ref { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--fd-accent-text); }
-.mode { display: inline-flex; align-items: center; gap: 6px; } .mode .pi { font-size: 11px; color: var(--fd-accent-text); }
-.dock { position: relative; padding: 0 24px 20px; }
-.dock::before { content: ''; position: absolute; left: 0; right: 0; top: -48px; height: 48px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--fd-bg)); }
+.user-msg { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; animation: user-in .42s cubic-bezier(.2, 1, .3, 1) both; transform-origin: 100% 100%; }
+@keyframes user-in { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+/* AI Composer reference: light grey bubble, radius 20 with a tighter bottom-right corner */
+.bubble { max-width: 85%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--fd-panel-2); color: var(--fd-ink); white-space: pre-wrap; font: 400 15px/1.45 var(--fd-font-sans); }
+.file-chip { display: flex; align-items: center; gap: 10px; height: 44px; max-width: 260px; padding: 0 12px 0 6px; border-radius: 14px; background: color-mix(in srgb, var(--fd-ink) 4%, var(--fd-panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fd-ink) 4%, transparent); }
+.file-chip .kind { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); background: linear-gradient(160deg, #5e5ce6cc, #5e5ce6); }
+.file-chip .kind.pdf { background: linear-gradient(160deg, #ff3b30cc, #ff3b30); }
+.fc-text { display: grid; min-width: 0; }
+.fc-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fd-ink); font: 500 12.5px/1.25 var(--fd-font-sans); }
+.fc-meta { color: var(--fd-muted); font: 400 11px/1.3 var(--fd-font-sans); }
+.dock { position: relative; z-index: 5; padding: 0 24px 20px; }
+.dock::before { content: ''; position: absolute; left: 0; right: 0; top: -40px; height: 40px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--chat-bg, var(--fd-bg))); }
+.dock.empty::before { display: none; }
+.trust { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; color: var(--fd-muted); text-align: center; font: 400 12.5px/18px var(--fd-font-sans); }
+.trust .pi { color: var(--fd-accent-text); font-size: 12px; }
+.case-ctx {
+  display: inline-flex; align-items: center; gap: 10px; justify-self: start; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border-radius: 999px;
+  background: var(--fd-accent-soft); color: var(--fd-ink); font: 400 14px/20px var(--fd-font-sans);
+}
+.case-ctx > .pi { font-size: 13px; color: var(--fd-accent-text); }
+.case-ctx span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.case-ctx b { font-weight: 600; }
+.case-ctx button { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: var(--fd-muted); cursor: pointer; }
+.case-ctx button:hover { background: color-mix(in srgb, var(--fd-ink) 8%, transparent); color: var(--fd-ink); }
+.case-ctx button .pi { font-size: 10px; }
 .dock-inner { display: grid; gap: 10px; max-width: 720px; margin: 0 auto; animation: rise .22s var(--fd-easing, ease) both; }
 .low { display: flex; align-items: center; gap: 8px; color: var(--fd-amber); padding-left: 4px; }
 .low a { color: var(--fd-accent-text); text-decoration: none; margin-left: 4px; }
@@ -184,6 +210,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 }
 /* phone: drawer nav, sources as a bottom sheet */
 @media (max-width: 767px) {
+  .trust { display: block; max-width: 320px; margin: 2px auto 0; text-wrap: balance; }
+  .trust .pi { margin-right: 6px; vertical-align: -1px; }
   .conversation { padding: 0 16px; }
   .thread { padding-top: 20px; }
   .dock { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }

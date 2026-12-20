@@ -9,11 +9,13 @@
   --fd-sidebar: 264px; --fd-sources: 360px; --fd-topbar: 64px;
 }
 :root.fd-light {
-  --fd-glow: rgb(4 120 87 / 0.10);
-  --fd-glow-soft: rgb(4 120 87 / 0.04);
-  --fd-rim-top: rgb(13 19 15 / 0.12);
-  --fd-rim-bottom: rgb(13 19 15 / 0.06);
-  --fd-overlay-shadow: 0 16px 40px rgb(13 19 15 / 0.12);
+  /* light v2 (20.12.2026, Orbit / AI Composer look): hairline rims + soft long shadows, no coloured glow */
+  --fd-glow: transparent;
+  --fd-glow-soft: transparent;
+  --fd-rim-top: rgb(0 0 0 / 0.09);
+  --fd-rim-bottom: rgb(0 0 0 / 0.07);
+  --fd-overlay-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 22px 44px -18px rgb(0 0 0 / .4);
+  --fd-card-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 24px 48px -28px rgb(0 0 0 / .35);
 }
 
 html, body, #__nuxt { height: 100%; }

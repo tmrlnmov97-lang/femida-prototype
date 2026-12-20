@@ -91,21 +91,21 @@
 :root.fd-light {
   /* Light — toggled by class on <html> */
   color-scheme: light;
-  --fd-bg: #F4F6F2;
+  --fd-bg: #F5F5F5;
   --fd-panel: #FFFFFF;
-  --fd-panel-2: #E8EDE6;
-  --fd-line: #D3DCD5;
-  --fd-ink: #0D130F;
-  --fd-muted: #4F6156;
-  --fd-accent: #047857;
-  --fd-accent-hover: #065F46;
-  --fd-accent-soft: #D1FAE5;
-  --fd-accent-text: #047857;
+  --fd-panel-2: #F0F0F3;
+  --fd-line: #E3E3E6;
+  --fd-ink: #1A1A1A;
+  --fd-muted: #6B6B70;
+  --fd-accent: #2E61D2;
+  --fd-accent-hover: #2550B5;
+  --fd-accent-soft: #EAF0FC;
+  --fd-accent-text: #2550B5;
   --fd-on-accent: #FFFFFF;
   --fd-amber: #8F5400;
   --fd-amber-soft: #FFF3DF;
   --fd-red: #B42335;
   --fd-red-soft: #FDE8EB;
-  --fd-focus: #047857;
+  --fd-focus: #2E61D2;
   --fd-shadow: 0 1px 2px rgba(23,24,26,.06), 0 4px 12px rgba(23,24,26,.06);
 }

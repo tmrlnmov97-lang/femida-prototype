@@ -11,6 +11,7 @@ const drawer = ref(false);
 
 onMounted(() => {
   if (route.query.theme === 'light') document.documentElement.classList.add('fd-light');
+  if (route.query.theme === 'dark') document.documentElement.classList.remove('fd-light'); // light is the default since 20.12.2026
   if (route.query.palette === 'jade') document.documentElement.classList.add('palette-jade');
   collapsed.value = window.innerWidth < 1280; // tablet: icon rail
 });
@@ -64,4 +65,24 @@ function select() {
 :global(.nav-drawer .p-drawer-content) { padding: 0; }
 @media (max-width: 1279px) { .feedback { display: none; } } /* there: account menu → Send a request */
 @media (max-width: 767px) { .desk-sidebar { display: none; } }
+</style>
+
+<style>
+/* Light theme v2 (20.12.2026, the Orbit landing look): sidebar and top bar sit on the grey page, the page body is one white
+   card — radius 20, hairline ring, soft long shadow (AI Composer reference card). Dark keeps the flat emerald shell. */
+:root.fd-light .app > .main > .body {
+  --chat-bg: var(--fd-panel);
+  margin: 0 8px 8px 0; border-radius: 20px; overflow: hidden; background: var(--fd-panel); box-shadow: var(--fd-card-shadow);
+}
+:root.fd-light .app .sidebar { background: var(--fd-bg); border-right-color: transparent; }
+:root.fd-light .app .sidebar .period { background: var(--fd-bg); }
+:root.fd-light .app .topbar { border-bottom-color: transparent; }
+:root.fd-light .app .sidebar .nav-item.current,
+:root.fd-light .app .sidebar .chat-row.active { background: var(--fd-panel); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .04); }
+:root.fd-light .nav-drawer .sidebar { background: var(--fd-panel); }
+@media (max-width: 767px) {
+  :root.fd-light .app { background: var(--fd-panel); }
+  :root.fd-light .app > .main > .body { margin: 0; border-radius: 0; box-shadow: none; }
+  :root.fd-light .app .topbar { border-bottom-color: color-mix(in srgb, var(--fd-line) 60%, transparent); }
+}
 </style>

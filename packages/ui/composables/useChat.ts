@@ -15,6 +15,8 @@ export interface AssistantMsg {
   progress: number; sources: Source[]; errorKind?: ErrorKind; deepStep: number; question: string;
   // plan mode only
   planning?: PlanProgress; approved?: PlanApproval; noQuestions?: boolean; answers?: PlanAnswer[]; revisions?: string[];
+  // «Thought for Ns» under the orb: when the work started (ms) and how long it took before the first words
+  t0?: number; thought?: number;
 }
 export type Msg = UserMsg | AssistantMsg;
 
@@ -22,6 +24,9 @@ const LIMIT = 50;
 // Full answer text in reveal order (short → paragraphs → steps), used to drive streaming.
 export const ANSWER_BLOCKS = [ANSWER.short, ...ANSWER.paragraphs, ...ANSWER.steps];
 export const ANSWER_LENGTH = ANSWER_BLOCKS.reduce((n, b) => n + b.length, 0);
+const FULL = ANSWER_BLOCKS.join('');
+// streaming advances to the end of a word, so each word arrives whole (the reply fades in word by word)
+const wordEnd = (p: number) => { if (p >= ANSWER_LENGTH) return ANSWER_LENGTH; const i = FULL.slice(p).search(/\s/); return i < 0 ? ANSWER_LENGTH : p + i; };
 
 const state = reactive({
   messages: [] as Msg[],
@@ -49,12 +54,13 @@ const last = () => state.messages[state.messages.length - 1] as AssistantMsg | u
 
 function stream(msg: AssistantMsg, done: () => void) {
   msg.status = 'streaming';
+  if (msg.thought == null) msg.thought = Math.max(1, Math.round((Date.now() - (msg.t0 ?? Date.now())) / 1000));
   const step = () => {
-    msg.progress = Math.min(ANSWER_LENGTH, msg.progress + 7);
+    msg.progress = wordEnd(Math.min(ANSWER_LENGTH, msg.progress + 7));
     // sources "arrive" as the text that cites them is written
     const shown = SOURCES.filter((s) => msg.progress > (s.n === 1 ? 10 : s.n === 2 ? 90 : ANSWER_LENGTH - 60));
     if (shown.length !== msg.sources.length) msg.sources = shown;
-    if (msg.progress < ANSWER_LENGTH) later(step, 28);
+    if (msg.progress < ANSWER_LENGTH) later(step, 34 + Math.random() * 30);
     else { msg.status = 'done'; msg.sources = [...SOURCES]; done(); }
   };
   later(step, 28);
@@ -73,7 +79,7 @@ export function useChat() {
     if (outOfQuestions.value) { state.upsell = true; return; } // asking with no credits left opens the plans
     if ((!q && !state.file) || state.busy) return;
     state.messages.push({ id: seq++, role: 'user', text: q || 'Please analyse the attached document.', mode: state.mode, file: state.file?.name });
-    const msg = reactive<AssistantMsg>({ id: seq++, role: 'assistant', mode: state.mode, status: 'searching', progress: 0, sources: [], deepStep: 0, question: q });
+    const msg = reactive<AssistantMsg>({ id: seq++, role: 'assistant', mode: state.mode, status: 'searching', progress: 0, sources: [], deepStep: 0, question: q, t0: Date.now() });
     state.messages.push(msg);
     state.file = null;
     state.busy = true;
@@ -135,15 +141,17 @@ export function useChat() {
   function approvePlan(msg: AssistantMsg, how: PlanApproval = 'direct') {
     if (msg.status !== 'plan') return;
     msg.approved = how;
-    state.busy = true; if (autoSources()) state.sourcesOpen = true; msg.status = 'searching';
+    state.busy = true; if (autoSources()) state.sourcesOpen = true; msg.status = 'searching'; msg.t0 = Date.now(); msg.thought = undefined;
     later(() => stream(msg, () => { spend(); state.busy = false; }), 900);
   }
 
-  /** Stop drafting the plan — nothing is counted. */
+  /** Stop — the composer's Stop button (and the plan's). Drafting a plan, searching, deep research or writing the answer:
+   *  what is already written stays, marked «stopped». [ASSUMPTION] a stopped answer is not counted (no credit spent). */
   function stop() {
     const m = last();
-    if (!m || (m.status !== 'planning' && m.status !== 'asking')) return;
+    if (!m || !['planning', 'asking', 'searching', 'deep', 'streaming'].includes(m.status)) return;
     clearTimers(); m.status = 'stopped'; state.busy = false;
+    if (m.progress > 0) m.sources = SOURCES.filter((s) => m.sources.some((x) => x.n === s.n));
   }
 
   function openSource(n: number) { state.sourcesOpen = true; state.activeSource = n; }
@@ -163,6 +171,7 @@ export function useChat() {
     state.remaining = 42;
     const q = 'Can an employee contest a dismissal after the one-month deadline if they were in hospital?';
     const push = (status: AssistantStatus, extra: Partial<AssistantMsg> = {}, text = q) => {
+      if (['done', 'streaming'].includes(status)) extra = { thought: 4, ...extra };
       state.messages.push({ id: seq++, role: 'user', text, mode: extra.mode || 'legal' });
       state.messages.push(reactive<AssistantMsg>({ id: seq++, role: 'assistant', mode: extra.mode || 'legal', status, progress: 0, sources: [], deepStep: 0, question: text, ...extra }));
     };
