@@ -147,7 +147,7 @@ onMounted(() => {
   place(0);
   if (still) return;
   const t0 = performance.now();
-  const f = (now: number) => { place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); };
+  const f = (now: number) => { if (!isMobile.value) place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); }; // ring is hidden on phones — don't spin it
   f(t0);
 });
 onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
@@ -469,9 +469,8 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 .oh.m .scene { width:390px; height:744px; perspective:1370px; perspective-origin:335px 528px; }
 .oh.m .man { left:-55px; top:314px; width:500px; height:404px;
   -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
-.oh.m .ringwrap { left:199px; top:484px; }
-.oh.m .orb { transform:scale3d(.57,.57,.57) rotateX(15.7deg) rotateZ(-2.8deg); }
-.oh.m.lang-hy .man { top:330px; } .oh.m.lang-hy .ringwrap { top:500px; } .oh.m.lang-hy .scene { perspective-origin:335px 544px; }
+.oh.m .ringwrap { display:none; } /* user 20.12: «анимашку с кольцами убираем» — phone shows the bust alone */
+.oh.m.lang-hy .man { top:330px; }
 /* phone CTA */
 .mcta { left:47px; top:670px; width:296px; z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
