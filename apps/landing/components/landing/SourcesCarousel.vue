@@ -11,7 +11,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 type Lang = 'hy' | 'en';
 const lang = useState<Lang>('landing-lang', () => 'hy');
 const T: Record<string, Record<Lang, string>> = {
-  h2a: { hy: 'Եթե չենք կարող հղում տալ՝', en: 'If we can’t cite it,' },
+  h2a: { hy: 'Եթե չենք կարող հղում\u00A0տալ՝', en: 'If we can’t cite it,' },
   h2b: { hy: 'չենք ասում։', en: 'we don’t say it.' },
   sub: { hy: 'Ֆեմիդան պատասխանում է միայն այն ժամանակ, երբ կարող է հղում տալ օրենքի, դատական որոշման կամ ՄԻԵԴ նախադեպի։ Հակառակ դեպքում ուղղակի ասում&nbsp;է&nbsp;այդ&nbsp;մասին։',
          en: 'Femida answers only when it can point to a law, a court decision or ECHR practice. Otherwise it tells you&nbsp;so.' },
@@ -193,9 +193,33 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 
 <style scoped>
 /* tokens of the Orbit page */
-.sc { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --k500:#9A9A9A; --line:rgba(26,26,26,.08); --bg:#F5F5F5; --soft:#F7F7F6;
+.sc { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --k500:#9A9A9A; --line:rgba(26,26,26,.08); --bg:#F5F5F5; --soft:#F0F0EE;
   --b600:#2550B5; --b500:#2E61D2; --b50:#EEF3FD; --amber:#B4690E; --amber50:#FDF3E4; --red:#C2352C; --red50:#FCEDEC;
-  background:var(--bg); color:var(--k800); padding:72px 0 88px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
+  background:var(--bg); color:var(--k800); padding:48px 0 16px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
+
+/* one screen: the card takes what the heading block leaves (100dvh − chrome), clamped */
+.sc { --card-h:clamp(320px, calc(100dvh - 342px), 460px); }
+.sc.lang-hy { --card-h:clamp(320px, calc(100dvh - 414px), 460px); }
+/* small phones (SE): swipe only, the peeking card already says «there is more» */
+@media (max-width: 639px) and (max-height: 720px) {
+  .sc .arrows { display:none; }
+  .sc { --card-h:clamp(320px, calc(100dvh - 278px), 460px); }
+  .sc.lang-hy { --card-h:clamp(300px, calc(100dvh - 350px), 460px); }
+}
+@media (min-width: 640px) {
+  .sc { --card-h:clamp(380px, calc(100dvh - 396px), 540px); }
+  .sc.lang-hy { --card-h:clamp(380px, calc(100dvh - 406px), 540px); }
+}
+/* short laptop screens: tighter heading so the row still fits */
+@media (min-width: 640px) and (max-height: 820px) {
+  .sc { padding-top:40px; --card-h:clamp(360px, calc(100dvh - 338px), 540px); }
+  .sc.lang-hy { --card-h:clamp(360px, calc(100dvh - 348px), 540px); }
+  .sc .h2 { font-size:44px; line-height:46px; }
+  .sc .h2.hy { font-size:32px; line-height:40px; }
+  .sc .sub { margin-top:12px; font-size:15px; line-height:22px; }
+  .sc .arrows { margin-top:16px; }
+  .sc .track { margin-top:24px; }
+}
 
 /* ── heading (mobile first) */
 .head { max-width:760px; margin:0 auto; padding:0 20px; text-align:center; }
@@ -204,8 +228,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 .h2 .l2 { font-style:italic; }
 .h2.hy { font-family:'Noto Serif Armenian','Noto Serif',serif; font-size:30px; line-height:38px; letter-spacing:-.01em; }
 .h2.hy .l2 { font-style:normal; font-weight:500; }
-.sub { margin:16px auto 0; max-width:560px; font-size:15px; line-height:22px; color:var(--k600); }
-.arrows { display:flex; justify-content:center; gap:8px; margin-top:24px; }
+.sub { margin:12px auto 0; max-width:560px; font-size:15px; line-height:22px; color:var(--k600); }
+.arrows { display:flex; justify-content:center; gap:8px; margin-top:20px; }
 .arr { width:44px; height:44px; border:0; border-radius:50%; background:#fff; color:var(--k800); display:grid; place-items:center; cursor:pointer;
   box-shadow:inset 0 0 0 1px var(--line); transition:background .2s ease, opacity .2s ease; }
 .arr i { font-size:15px; }
@@ -214,25 +238,25 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 .arr:disabled { opacity:.35; cursor:default; }
 
 /* ── the row */
-.track { display:flex; gap:12px; margin-top:32px; padding:0 16px 4px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:16px;
+.track { display:flex; gap:12px; margin-top:24px; padding:0 16px 20px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:16px;
   scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
 .track::-webkit-scrollbar { display:none; }
-.card { position:relative; flex:0 0 auto; width:min(82vw, 320px); height:460px; padding:24px 22px 0; border-radius:24px; background:#fff;
-  box-shadow:inset 0 0 0 1px var(--line); overflow:hidden; scroll-snap-align:start; }
+.card { position:relative; flex:0 0 auto; width:min(82vw, 320px); height:var(--card-h); padding:24px 22px 0; border-radius:24px; background:#fff;
+  border:1px solid rgba(26,26,26,.10); box-shadow:0 1px 2px rgba(26,26,26,.04), 0 10px 28px -12px rgba(26,26,26,.12); overflow:hidden; scroll-snap-align:start; display:flex; flex-direction:column; }
 .ct { margin:0; font-size:20px; line-height:26px; font-weight:600; letter-spacing:-.01em; }
-.cp { margin:8px 0 0; font-size:15px; line-height:22px; color:var(--k600); }
+.cp { margin:8px 0 20px; font-size:15px; line-height:22px; color:var(--k600); }
 .lang-hy .ct { font-size:18px; line-height:24px; }
 .lang-hy .cp { font-size:14px; line-height:21px; }
 
 /* ── mock: a piece of the app, anchored to the bottom-right corner (like the reference) */
-.mock { position:absolute; left:22px; right:0; bottom:0; height:268px; padding:16px 16px 0; border-radius:16px 0 0 0; background:var(--soft);
-  box-shadow:inset 1px 1px 0 var(--line); display:flex; flex-direction:column; gap:10px; overflow:hidden; font-size:12px; line-height:17px; }
+.mock { position:relative; margin:auto -23px 0 0; flex:0 1 268px; min-height:0; padding:16px 16px 0; border-radius:16px 0 0 0; background:var(--soft);
+  border:solid rgba(26,26,26,.08); border-width:1px 0 0 1px; display:flex; flex-direction:column; gap:10px; overflow:hidden; font-size:12px; line-height:17px; }
 .mock b { font-weight:600; color:var(--k800); }
 .meta { color:var(--k600); font-size:11px; line-height:15px; }
 .kick { font-size:9.5px; line-height:12px; font-weight:600; letter-spacing:.06em; color:var(--k500); }
 .bub { align-self:flex-end; max-width:86%; margin:0; padding:8px 12px; border-radius:14px 14px 4px 14px; background:#EAEAE8; color:var(--k800); }
 .ans { margin:0; color:var(--k700); }
-.cite { display:inline-grid; place-items:center; min-width:16px; height:16px; padding:0 4px; border-radius:5px; background:var(--b50); color:var(--b600);
+.cite { display:inline; padding:1px 5px; border-radius:5px; white-space:nowrap; background:var(--b50); color:var(--b600);
   font-size:10px; font-weight:700; line-height:1; vertical-align:1px; }
 .cite.on { background:var(--b500); color:#fff; }
 .src, .res, .ref, .page, .file, .search, .date { background:#fff; border-radius:12px; box-shadow:inset 0 0 0 1px var(--line); }
@@ -306,18 +330,18 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 
 /* ── tablet / desktop */
 @media (min-width: 640px) {
-  .sc { padding:112px 0 128px; }
-  .h2 { font-size:64px; line-height:66px; }
-  .h2.hy { font-size:46px; line-height:56px; }
-  .sub { margin-top:20px; font-size:17px; line-height:26px; }
-  .arrows { margin-top:32px; }
-  .track { gap:16px; margin-top:48px; padding:0 max(24px, calc((100% - 1248px) / 2)) 4px; scroll-padding-inline:max(24px, calc((100% - 1248px) / 2)); }
-  .card { width:400px; height:540px; padding:32px 32px 0; }
+  .sc { padding:64px 0 16px; }
+  .h2 { font-size:56px; line-height:58px; }
+  .h2.hy { font-size:40px; line-height:50px; }
+  .sub { margin-top:16px; font-size:17px; line-height:26px; }
+  .arrows { margin-top:24px; }
+  .track { gap:16px; margin-top:32px; padding:0 max(24px, calc((100% - 1248px) / 2)) 24px; scroll-padding-inline:max(24px, calc((100% - 1248px) / 2)); }
+  .card { width:400px; padding:32px 32px 0; }
   .ct { font-size:24px; line-height:30px; }
   .cp { font-size:16px; line-height:24px; }
   .lang-hy .ct { font-size:21px; line-height:28px; }
   .lang-hy .cp { font-size:15px; line-height:23px; }
-  .mock { left:40px; height:316px; padding:20px 20px 0; gap:12px; font-size:13px; line-height:19px; }
+  .mock { margin:auto -33px 0 8px; flex-basis:316px; padding:20px 20px 0; gap:12px; font-size:13px; line-height:19px; }
   .meta { font-size:12px; line-height:16px; }
 }
 </style>

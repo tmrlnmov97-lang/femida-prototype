@@ -366,7 +366,8 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 /* centre: the figure inside its ring of sources */
 .scene { left:0; top:0; width:1440px; height:1000px; perspective:1980px; perspective-origin:916px 752px; pointer-events:none; }
 .world { position:absolute; inset:0; transform-style:preserve-3d; }
-.man { position:absolute; left:353px; top:442px; width:722px; height:583px; max-width:none; transform:translateZ(0); }
+.man { position:absolute; left:353px; top:442px; width:722px; height:583px; max-width:none; transform:translateZ(0); 
+  -webkit-mask-image:linear-gradient(#000 70%, transparent 95.5%); mask-image:linear-gradient(#000 70%, transparent 95.5%); } /* drapery dissolves into the next section instead of a hard cut at the stage edge (1000) */
 .ringwrap { position:absolute; left:720px; top:688px; width:0; height:0; transform-style:preserve-3d; }
 .orb { position:absolute; left:0; top:0; transform-style:preserve-3d; transform:scale3d(1.1,1.1,1.1) rotateX(15.7deg) rotateZ(-2.8deg); }
 .spin { position:absolute; left:0; top:0; transform-style:preserve-3d; will-change:transform; }
