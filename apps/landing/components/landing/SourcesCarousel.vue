@@ -85,18 +85,12 @@ function go(d: 1 | -1) {
   const card = el.querySelector<HTMLElement>('.card'); const gap = parseFloat(getComputedStyle(el).columnGap) || 12;
   el.scrollBy({ left: d * ((card?.offsetWidth || 320) + gap), behavior: 'smooth' });
 }
-// reveal once the sheet is mostly up (heading → arrows → cards, staggered)
-const root = ref<HTMLElement>(); const shown = ref(false); let io: IntersectionObserver | undefined;
-onMounted(() => {
-  sync(); window.addEventListener('resize', sync);
-  io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { shown.value = true; io?.disconnect(); } }, { threshold: 0.35 });
-  if (root.value) io.observe(root.value);
-});
-onBeforeUnmount(() => { window.removeEventListener('resize', sync); io?.disconnect(); });
+onMounted(() => { sync(); window.addEventListener('resize', sync); });
+onBeforeUnmount(() => window.removeEventListener('resize', sync));
 </script>
 
 <template>
-  <section ref="root" class="sc" :class="['lang-' + lang, { in: shown }]" aria-labelledby="sc-title">
+  <section class="sc" :class="'lang-' + lang" aria-labelledby="sc-title">
     <header class="head">
       <h2 id="sc-title" class="h2" :class="lang"><span class="l1">{{ t('h2a') }}</span> <span class="l2">{{ t('h2b') }}</span></h2>
       <p class="sub" v-html="t('sub')" />
@@ -332,13 +326,14 @@ onBeforeUnmount(() => { window.removeEventListener('resize', sync); io?.disconne
 .a-t { display:flex; flex-direction:column; gap:3px; font-weight:600; color:var(--k800); }
 .a-t .meta { font-weight:400; }
 
-/* reveal: heading rises, cards slide in from the right one after another */
-.h2, .sub, .arrows { opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
-.sub { transition-delay:.08s; } .arrows { transition-delay:.16s; }
-.card { opacity:0; transform:translateX(64px); transition:opacity .7s ease calc(.22s + var(--i,0) * .07s), transform 1s cubic-bezier(.2,.8,.2,1) calc(.22s + var(--i,0) * .07s); }
-.in .h2, .in .sub, .in .arrows, .in .card { opacity:1; transform:none; }
+/* scroll-linked arrival (the page sets --q 0→1 as this block comes up; defaults to 1 = static):
+   heading rises, then the cards fan in from the right, each a bit further out than the one before — reversible */
+.head > * { --k:clamp(0, calc(var(--q, 1) * 1.6 - var(--d, 0)), 1); opacity:var(--k); transform:translate3d(0, calc((1 - var(--k)) * 48px), 0); }
+.sub { --d:.12; } .arrows { --d:.24; }
+.card { --k:clamp(0, calc(var(--q, 1) * 1.5 - .25 - var(--i, 0) * .04), 1); opacity:clamp(0, calc(var(--k) * 1.4), 1);
+  transform:translate3d(calc((1 - var(--k)) * (140px + var(--i, 0) * 70px)), calc((1 - var(--k)) * 24px), 0) rotate(calc((1 - var(--k)) * 2deg)); transform-origin:0 100%; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation:none; } .track { scroll-behavior:auto; }
-  .h2, .sub, .arrows, .card { opacity:1; transform:none; transition:none; } }
+  .head > *, .card { opacity:1; transform:none; } }
 
 /* ── tablet / desktop */
 @media (min-width: 640px) {
