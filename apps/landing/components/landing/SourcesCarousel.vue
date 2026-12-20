@@ -202,6 +202,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
    The row's cards stretch to the tallest one; tablet / desktop keep the one-screen height below. */
 /* small phones (SE): swipe only, the peeking card already says «there is more» */
 @media (max-width: 639px) and (max-height: 720px) { .sc .arrows { display:none; } }
+/* phones: the row is a one-row grid, so every card gets the tallest card's height in every browser (iOS Safari did not
+   stretch the flex row evenly — «один длинный, другой короткий», iPhone 18) */
+@media (max-width: 639px) {
+  .sc .track { display:grid; grid-auto-flow:column; grid-auto-columns:min(82vw, 320px); align-items:stretch; }
+  .sc .card { width:auto; height:100%; }
+}
 @media (min-width: 640px) {
   .sc { --card-h:clamp(360px, calc(100dvh - 356px - var(--bar-h, 88px)), 540px); }
   .sc.lang-hy { --card-h:clamp(360px, calc(100dvh - 366px - var(--bar-h, 88px)), 540px); }
