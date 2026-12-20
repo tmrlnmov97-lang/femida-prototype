@@ -222,7 +222,7 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
         <p v-html="t('cardRp')" />
       </div></div>
       <!-- phone CTA: full-width button over the foot of the bust (user mock 20.12); desktop keeps the CTA in the header only -->
-      <a v-if="isMobile" class="abs mcta hk-btn lg pri" :href="appUrl">{{ t('cta') }}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+      <a v-if="isMobile" class="abs mcta hk-btn lg pri" :href="appUrl">{{ t('cta') }}</a>
 
       <div class="abs badge" aria-hidden="true">
         <svg class="bspin" viewBox="0 0 90 90"><defs><path id="oh-circ" d="M45 45m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
@@ -486,5 +486,5 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
   -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
 .oh.m .ringwrap { display:none; } /* user 20.12: «анимашку с кольцами убираем» — phone shows the bust alone */
 /* phone CTA */
-.mcta { left:47px; top:calc(var(--m-h,744px) - 72px); width:296px; z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
+.mcta { left:16px; top:calc(var(--m-h,744px) - 72px); width:358px; /* on the 16px grid, no arrow (user 20.12) */ z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
