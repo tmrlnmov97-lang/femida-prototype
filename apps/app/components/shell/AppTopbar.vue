@@ -58,13 +58,13 @@ onBeforeUnmount(() => themeObs?.disconnect());
     </button>
 
     <!-- Credit counter -->
-    <PSkeleton v-if="!ready" class="counter-skel" width="200px" height="38px" border-radius="999px" />
-    <button v-else class="ctrl counter t-label" :class="[tone, { bump }]" aria-haspopup="dialog" :aria-label="`${props.remaining} of ${props.limit} credits remaining`"
+    <!-- 20.12.2026 («выглядит как ИИ, сделай эстетично»): no pill, no database / info icons — the number in type,
+         «credits» quiet, a short hairline meter that empties as credits are spent. Same one meaning: credits left. -->
+    <PSkeleton v-if="!ready" class="counter-skel" width="112px" height="24px" border-radius="999px" />
+    <button v-else class="counter" :class="[tone, { bump }]" aria-haspopup="dialog" :aria-label="`${props.remaining} of ${props.limit} credits remaining`"
             @click="usagePop.toggle($event)">
-      <i class="pi pi-database c-ic" aria-hidden="true" />
-      <span class="full"><b :key="props.remaining" class="num">{{ props.remaining }}</b> of {{ props.limit }} <span class="word">credits</span></span>
-      <span class="short"><b :key="props.remaining" class="num">{{ props.remaining }}</b></span>
-      <i class="pi pi-info-circle c-info" aria-hidden="true" />
+      <b :key="props.remaining" class="num">{{ props.remaining }}</b><span class="word">credits</span>
+      <span class="meter" aria-hidden="true"><span :style="{ width: share * 100 + '%' }" /></span>
     </button>
     <PPopover ref="usagePop" class="fd-pop">
       <div class="usage" :class="tone">
@@ -160,17 +160,22 @@ a.crumb:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-in
 .sources-btn.on .count { background: var(--fd-accent); color: var(--fd-on-accent); }
 
 .counter-skel { flex-shrink: 0; }
-.counter { gap: 8px; padding: 0 10px 0 12px; }
-.c-ic { font-size: 16px; color: var(--fd-ink); }
-.c-info { font-size: 14px; color: var(--fd-muted); margin-left: 2px; transition: color .15s; }
-.counter:hover .c-info { color: var(--fd-ink); }
-.counter .num { display: inline-block; font-weight: 600; }
+.counter {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; flex-shrink: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--fd-ink); cursor: pointer; white-space: nowrap; outline: none; transition: background-color .15s;
+}
+.counter:hover, .counter[aria-expanded='true'] { background: color-mix(in srgb, var(--fd-ink) 5%, transparent); }
+.counter:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--fd-focus) 60%, transparent); }
+.meter { position: relative; width: 28px; height: 3px; margin-left: 4px; border-radius: 3px; overflow: hidden; flex-shrink: 0; background: color-mix(in srgb, var(--fd-ink) 12%, transparent); }
+.meter span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--fd-ink); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.counter .num { display: inline-block; font: 600 15px/20px var(--fd-font-sans); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.counter .word { margin-left: -4px; color: var(--fd-muted); font: 400 15px/20px var(--fd-font-sans); }
 .counter.bump .num { animation: tick .5s var(--fd-easing, ease) both; }
-.counter.bump { border-color: color-mix(in srgb, var(--fd-accent) 55%, transparent); box-shadow: 0 0 0 3px var(--fd-accent-soft); }
 @keyframes tick { from { transform: translateY(-8px); opacity: 0; } }
-.counter .short { display: none; }
-.counter.low, .counter.empty { background: var(--fd-amber-soft); border-color: color-mix(in srgb, var(--fd-amber) 30%, transparent); color: var(--fd-amber); }
-.counter.low .c-ic, .counter.empty .c-ic, .counter.low .c-info, .counter.empty .c-info { color: var(--fd-amber); }
+/* few left / none left: the number and the ring turn amber — a quiet warning, no tinted pill */
+.counter.low .num, .counter.empty .num { color: var(--fd-amber); }
+.counter.low .meter span { background: var(--fd-amber); }
+.counter.empty .meter { background: color-mix(in srgb, var(--fd-amber) 40%, transparent); }
 
 .divider { width: 1px; height: 28px; margin: 0 4px; background: color-mix(in srgb, var(--fd-line) 80%, transparent); flex-shrink: 0; }
 
@@ -231,21 +236,20 @@ a.crumb:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-in
 .narrow-only { display: none; }
 
 @media (max-width: 1279px) {
-  .meta, .counter .word { display: none; }
+  .meta { display: none; }
   .crumb.lvl-0, .slash.lvl-1 { display: none; } /* tablet: Case / Chat */
   .narrow-only { display: flex; } /* the floating feedback button is hidden below 1280 */
 }
 @media (max-width: 767px) {
   .topbar { padding: 0 12px; gap: 8px; }
   .menu-btn { display: inline-grid; margin-left: -6px; }
-  .divider, .chev, .c-info, .sources-btn .lbl { display: none; }
+  .divider, .chev, .sources-btn .lbl, .counter .word { display: none; }
   .crumbs { margin-left: 0; }
   .crumb.current, .slash.lvl-2 { display: none; } /* phone: just the way back to the case */
   .crumb.lvl-1 { max-width: 46vw; padding: 0 6px; }
   .crumb.lvl-1::before { content: '‹ '; }
   .sources-btn { padding: 0 6px 0 10px; }
-  .counter { gap: 6px; padding: 0 12px 0 10px; }
-  .counter .full { display: none; } .counter .short { display: inline; }
+  .counter { gap: 6px; padding: 0 10px; }
   .user { display: none; }
   .new-btn { display: inline-grid; margin-right: -6px; }
   .new-btn .pi { font-size: 17px; }
