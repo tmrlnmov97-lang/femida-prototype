@@ -95,12 +95,12 @@ ul { padding: 0; list-style: none; }
 .p-txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .p-top { display: flex; align-items: center; gap: 8px; }
 .p-top b { color: var(--fd-ink); font: 600 15px/22px var(--fd-font-sans); }
-.tag { padding: 1px 8px; border-radius: 999px; background: var(--fd-accent-soft); color: var(--fd-accent-text); font: 600 11px/17px var(--fd-font-sans); }
+.tag { padding: 1px 8px; border-radius: 999px; background: var(--fd-accent-soft); color: var(--fd-accent-text); font: 600 12px/17px var(--fd-font-sans); }
 .tag.soon { background: var(--fd-panel-2); color: var(--fd-muted); }
-.p-desc { color: var(--fd-muted); font: 400 13px/19px var(--fd-font-sans); }
+.p-desc { color: var(--fd-muted); font: 400 14px/19px var(--fd-font-sans); }
 .p-price { display: grid; justify-items: end; flex-shrink: 0; }
 .p-price b { color: var(--fd-ink); font: 600 18px/24px var(--fd-font-sans); font-variant-numeric: tabular-nums; }
-.p-price span { color: var(--fd-muted); font: 400 12px/16px var(--fd-font-sans); }
+.p-price span { color: var(--fd-muted); font: 400 14px/19px var(--fd-font-sans); }
 
 .foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .later { height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--fd-muted); cursor: pointer; font: 500 15px/20px var(--fd-font-sans); }
@@ -115,7 +115,7 @@ ul { padding: 0; list-style: none; }
 .dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: blink 1s infinite; }
 .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes blink { 50% { opacity: .25; } }
-.fine { margin-top: -8px; color: var(--fd-muted); font: 400 13px/19px var(--fd-font-sans); text-align: right; }
+.fine { margin-top: -8px; color: var(--fd-muted); font: 400 14px/19px var(--fd-font-sans); text-align: right; }
 .x:focus-visible, .later:focus-visible, .go:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
 
 .up-enter-active, .up-leave-active { transition: opacity .18s ease; }

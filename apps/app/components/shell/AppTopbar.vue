@@ -191,7 +191,7 @@ a.crumb:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-in
 .avatar.lg { width: 40px; height: 40px; font-size: 14px; }
 .meta { display: grid; text-align: left; }
 .email { font: 500 14px/18px var(--fd-font-sans); }
-.plan { color: var(--fd-muted); font: 400 12px/16px var(--fd-font-sans); }
+.plan { color: var(--fd-muted); font: 400 12px/17px var(--fd-font-sans); }
 .chev { font-size: 12px; color: var(--fd-muted); }
 
 /* Usage card (counter popover) */
@@ -228,7 +228,7 @@ a.crumb:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-in
 .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--fd-line); background: var(--fd-bg); }
 .seg button {
   display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--fd-muted); cursor: pointer;
-  font: 500 13px/20px var(--fd-font-sans); transition: color .15s, background-color .15s;
+  font: 500 14px/20px var(--fd-font-sans); transition: color .15s, background-color .15s;
 }
 .seg button .pi { font-size: 12px; }
 .seg button:hover { color: var(--fd-ink); }

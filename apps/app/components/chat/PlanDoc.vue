@@ -70,9 +70,9 @@ p, li { color: var(--fd-ink); font: 400 15px/24px var(--fd-font-sans); }
 .num li::marker { color: var(--fd-muted); font-weight: 500; }
 .dot { list-style: disc; } .dot li::marker { color: var(--fd-muted); }
 b { font-weight: 600; }
-.meta { color: var(--fd-muted); font-size: 13px; line-height: 19px; }
+.meta { color: var(--fd-muted); font-size: 14px; line-height: 19px; }
 .notes { display: grid; gap: 4px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fd-line); }
-.note { display: flex; align-items: flex-start; gap: 8px; color: var(--fd-muted); font-size: 13px; line-height: 19px; }
+.note { display: flex; align-items: flex-start; gap: 8px; color: var(--fd-muted); font-size: 14px; line-height: 19px; }
 .note .pi { margin-top: 3px; font-size: 12px; }
 .note.warn { color: var(--fd-amber); }
 

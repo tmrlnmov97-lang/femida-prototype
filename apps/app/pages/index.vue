@@ -180,12 +180,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 .file-chip .kind { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); background: linear-gradient(160deg, #5e5ce6cc, #5e5ce6); }
 .file-chip .kind.pdf { background: linear-gradient(160deg, #ff3b30cc, #ff3b30); }
 .fc-text { display: grid; min-width: 0; }
-.fc-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fd-ink); font: 500 12.5px/1.25 var(--fd-font-sans); }
-.fc-meta { color: var(--fd-muted); font: 400 11px/1.3 var(--fd-font-sans); }
+.fc-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fd-ink); font: 500 14px/1.25 var(--fd-font-sans); }
+.fc-meta { color: var(--fd-muted); font: 400 12px/1.3 var(--fd-font-sans); }
 .dock { position: relative; z-index: 5; padding: 0 24px 20px; }
 .dock::before { content: ''; position: absolute; left: 0; right: 0; top: -40px; height: 40px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--chat-bg, var(--fd-bg))); }
 .dock.empty::before { display: none; }
-.trust { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; color: var(--fd-muted); text-align: center; font: 400 12.5px/18px var(--fd-font-sans); }
+.trust { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; color: var(--fd-muted); text-align: center; font: 400 14px/19px var(--fd-font-sans); }
 .trust .pi { color: var(--fd-accent-text); font-size: 12px; }
 .case-ctx {
   display: inline-flex; align-items: center; gap: 10px; justify-self: start; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border-radius: 999px;

@@ -61,7 +61,7 @@ p, ol, ul { margin: 0; }
 .nm { color: var(--fd-muted); font: 500 15px/24px var(--fd-font-sans); }
 .now .nm { color: var(--fd-ink); font-weight: 600; }
 .secs { margin-left: 8px; color: var(--fd-muted); font-weight: 400; font-size: 14px; }
-.mt { color: var(--fd-muted); font: 400 13px/19px var(--fd-font-sans); }
+.mt { color: var(--fd-muted); font: 400 14px/19px var(--fd-font-sans); }
 .more { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 0; border: 0; background: none; cursor: pointer; }
 .more:hover { color: var(--fd-ink); }
 .more:focus-visible, .stop:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }

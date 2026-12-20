@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; }
 .t-caption { font: 400 var(--fd-type-caption-size, 14px)/var(--fd-type-caption-line, 20px) var(--fd-font-sans); }
 .t-body-sm { font: 400 15px/24px var(--fd-font-sans); }
 .t-body-lg { font: 400 17px/28px var(--fd-font-sans); }
-.t-eyebrow { font: 600 13px/20px var(--fd-font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.t-eyebrow { font: 600 12px/18px var(--fd-font-sans); letter-spacing: .08em; text-transform: uppercase; }
 .muted { color: var(--fd-muted); }
 
 /* ---------- shared bits ---------- */
@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; }
 
 .tag {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 999px;
-  font: 400 13px/20px var(--fd-font-sans); background: var(--fd-panel-2); color: var(--fd-muted); white-space: nowrap;
+  font: 400 14px/20px var(--fd-font-sans); background: var(--fd-panel-2); color: var(--fd-muted); white-space: nowrap;
 }
 .tag.accent { background: var(--fd-accent-soft); color: var(--fd-accent-text); }
 .tag.amber { background: var(--fd-amber-soft); color: var(--fd-amber); }
@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; }
 .menu-item .pi { font-size: 16px; color: var(--fd-muted); }
 .menu-item.active .pi:first-child { color: var(--fd-accent-text); }
 .menu-item .text { display: grid; flex: 1; }
-.menu-item .hint { color: var(--fd-muted); font: 400 13px/18px var(--fd-font-sans); }
+.menu-item .hint { color: var(--fd-muted); font: 400 14px/20px var(--fd-font-sans); }
 .menu-item .check { color: var(--fd-accent-text) !important; }
 
 /* scrollbars */

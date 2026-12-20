@@ -53,7 +53,7 @@ p { margin: 0; }
 .ghost:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-ink) 6%, transparent); }
 .ghost:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
 .foot { padding: 8px 2px 0; border-top: 1px solid var(--fd-line); }
-.keys { color: var(--fd-muted); font: 400 12px/16px var(--fd-font-sans); }
+.keys { color: var(--fd-muted); font: 400 12px/17px var(--fd-font-sans); }
 :global(html.fd-light .plan-dock) { box-shadow: 0 2px 6px rgb(23 24 26 / .05), 0 12px 32px rgb(23 24 26 / .08); }
 @media (max-width: 767px) { .foot { display: none; } }
 </style>

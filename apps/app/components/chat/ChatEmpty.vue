@@ -23,7 +23,7 @@ h2 { margin: 16px 0 0; color: var(--fd-ink); font: 600 26px/32px var(--fd-font-s
 .sugg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 560px; margin-top: 20px; }
 .chip {
   padding: 8px 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--fd-ink) 4%, var(--fd-panel)); color: var(--fd-ink);
-  font: 400 13px/18px var(--fd-font-sans); cursor: pointer; outline: none; transition: background-color .15s;
+  font: 400 14px/19px var(--fd-font-sans); cursor: pointer; outline: none; transition: background-color .15s;
   animation: chip-in .45s cubic-bezier(.2, 1.2, .4, 1) both;
 }
 .chip:hover { background: color-mix(in srgb, var(--fd-ink) 7%, var(--fd-panel)); }

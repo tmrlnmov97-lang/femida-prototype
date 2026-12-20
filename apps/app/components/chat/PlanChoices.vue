@@ -59,7 +59,7 @@ onMounted(() => {
 .sel .n { background: var(--fd-accent); color: var(--fd-on-accent); }
 .t { display: grid; gap: 1px; flex: 1; min-width: 0; }
 .l { font: 500 15px/22px var(--fd-font-sans); }
-.d { color: var(--fd-muted); font: 400 13px/19px var(--fd-font-sans); }
+.d { color: var(--fd-muted); font: 400 14px/19px var(--fd-font-sans); }
 .ok { margin-top: 5px; color: var(--fd-accent-text); font-size: 12px; }
 .other { align-items: center; cursor: text; }
 .in { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--fd-ink); outline: none; font: 400 15px/22px var(--fd-font-sans); }

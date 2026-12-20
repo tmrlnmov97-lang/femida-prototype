@@ -67,7 +67,7 @@ p, ul { margin: 0; }
 .panel { display: grid; gap: 14px; padding: 14px 14px 12px; border-radius: var(--fd-radius-xl); border: 1px solid var(--fd-line); background: var(--fd-panel); box-shadow: 0 2px 20px rgb(0 0 0 / .25); }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .tab { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 30px; padding: 0 12px; border: 1px solid transparent; border-radius: 999px; background: none;
-  color: var(--fd-muted); cursor: pointer; white-space: nowrap; font: 500 13px/18px var(--fd-font-sans); }
+  color: var(--fd-muted); cursor: pointer; white-space: nowrap; font: 500 14px/19px var(--fd-font-sans); }
 .tab .pi { font-size: 11px; }
 .tab:hover { color: var(--fd-ink); }
 .tab.done .pi { color: var(--fd-accent-text); }
@@ -75,7 +75,7 @@ p, ul { margin: 0; }
 .tab:focus-visible, .ghost:focus-visible, .r-row:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
 .body { display: grid; gap: 8px; padding: 0 2px; }
 .q { color: var(--fd-ink); font: 600 16px/24px var(--fd-font-sans); }
-.hint { margin-top: -4px; margin-bottom: 2px; color: var(--fd-muted); font: 400 13px/19px var(--fd-font-sans); }
+.hint { margin-top: -4px; margin-bottom: 2px; color: var(--fd-muted); font: 400 14px/19px var(--fd-font-sans); }
 .review { display: grid; gap: 2px; padding: 0; list-style: none; }
 .r-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px; border: 0; border-radius: var(--fd-radius-md); background: none; cursor: pointer; text-align: left; }
 .r-row:hover { background: color-mix(in srgb, var(--fd-ink) 6%, transparent); }
@@ -84,7 +84,7 @@ p, ul { margin: 0; }
 .r-a.none { color: var(--fd-muted); }
 .r-row .pi { color: var(--fd-muted); font-size: 11px; opacity: 0; } .r-row:hover .pi { opacity: 1; }
 .foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--fd-line); }
-.keys { margin-right: auto; color: var(--fd-muted); font: 400 12px/16px var(--fd-font-sans); }
+.keys { margin-right: auto; color: var(--fd-muted); font: 400 12px/17px var(--fd-font-sans); }
 .ghost { height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--fd-muted); cursor: pointer; }
 .ghost:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-ink) 6%, transparent); }
 :global(html.fd-light .plan-dock) { box-shadow: 0 2px 6px rgb(23 24 26 / .05), 0 12px 32px rgb(23 24 26 / .08); }
