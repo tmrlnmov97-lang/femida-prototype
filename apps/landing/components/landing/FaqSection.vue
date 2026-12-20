@@ -81,7 +81,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 
 <style scoped>
 .fq { --k800:#1A1A1A; --k600:#747474; --line:rgba(26,26,26,.12); --b500:#2E61D2;
-  background:#F5F5F5; color:var(--k800); padding:72px 0 96px; scroll-margin-top:24px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
+  background:#F5F5F5; color:var(--k800); padding:40px 0 40px; scroll-margin-top:48px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
 .in { max-width:1040px; margin:0 auto; padding:0 20px; }
 
 /* intro — centred, big */
@@ -97,7 +97,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 .mail:focus-visible { outline:2px solid var(--b500); outline-offset:3px; border-radius:4px; }
 
 /* list — full width, hairline under every row, thin + */
-.list { margin-top:48px; }
+.list { margin-top:32px; }
 .item { border-bottom:1px solid var(--line); }
 .qh { margin:0; font:inherit; }
 .q { width:100%; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 0; border:0; background:none; cursor:pointer;
@@ -121,22 +121,22 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 @media (prefers-reduced-motion: reduce) { .intro > *, .item { opacity:1; transform:none; } .a, .a p, .pm { transition:none; } }
 
 @media (min-width: 640px) {
-  .fq { padding:96px 0 112px; }
+  .fq { padding:64px 0 48px; scroll-margin-top:40px; }
   .in { padding:0 32px; }
   .h2 { font-size:72px; line-height:70px; }
   .h2.hy { font-size:48px; line-height:58px; }
   .sub { margin-top:24px; font-size:18px; line-height:28px; }
-  .list { margin-top:64px; }
+  .list { margin-top:40px; }
   .q { padding:26px 0; font-size:18px; line-height:26px; }
   .a p { font-size:16px; line-height:26px; padding-bottom:28px; }
 }
 @media (min-width: 1024px) {
-  .fq { padding:120px 0 136px; scroll-margin-top:0; }
+  .fq { padding:64px 0 48px; }
   .h2 { font-size:96px; line-height:90px; }
   .h2.hy { font-size:60px; line-height:72px; }
   .h2 .l1, .h2 .l2 { display:block; }
   .sub { font-size:19px; line-height:30px; }
-  .list { margin-top:80px; }
+  .list { margin-top:56px; }
   .q { padding:30px 0; font-size:19px; line-height:28px; }
 }
 </style>

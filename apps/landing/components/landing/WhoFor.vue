@@ -67,7 +67,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 
 <style scoped>
 .wf { --k800:#1A1A1A; --k600:#747474; --b500:#2E61D2; background:#F5F5F5; color:var(--k800);
-  padding:64px 0 96px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
+  padding:40px 0 40px; font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
 
 /* heading — one line, second half italic (HY: upright 500, as in the hero) */
 .head { max-width:760px; margin:0 auto; padding:0 20px; text-align:center; }
@@ -107,7 +107,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 
 /* desktop: 3 columns on the grid (96 / 24) */
 @media (min-width: 640px) {
-  .wf { padding:104px 0 128px; }
+  .wf { padding:64px 0 40px; }
   .h2 { font-size:56px; line-height:60px; }
   .h2.hy { font-size:40px; line-height:52px; }
   .sub { margin-top:16px; font-size:17px; line-height:26px; }

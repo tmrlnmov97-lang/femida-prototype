@@ -95,7 +95,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 .ft { --k800:#1A1A1A; --k600:#747474; --line:rgba(26,26,26,.10);
   position:relative; background:#fff; border-top:1px solid var(--line); color:var(--k800); overflow:hidden;
   font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
-.in { max-width:1248px; margin:0 auto; padding:56px 20px 0; }
+.in { max-width:1248px; margin:0 auto; padding:48px 20px 0; }
 p { margin:0; }
 a { color:inherit; text-decoration:none; }
 a:focus-visible { outline:2px solid #2E61D2; outline-offset:3px; border-radius:4px; }
@@ -110,7 +110,7 @@ a:focus-visible { outline:2px solid #2E61D2; outline-offset:3px; border-radius:4
 .btn:hover svg { transform:translateX(2px); }
 
 /* link columns */
-.cols { display:grid; grid-template-columns:1fr 1fr; gap:32px 24px; margin-top:48px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:32px 24px; margin-top:40px; }
 .col { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
 .col:last-child { grid-column:1 / -1; }
 .ch { margin-bottom:4px; font-size:13px; line-height:18px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--k600); }
@@ -133,15 +133,15 @@ a:focus-visible { outline:2px solid #2E61D2; outline-offset:3px; border-radius:4
 
 /* tablet / desktop: lead left, columns right */
 @media (min-width: 768px) {
-  .in { padding:72px 24px 0; }
+  .in { padding:56px 24px 0; }
   .top { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:24px; }
   .lead, .cols { grid-column:1 / -1; }
-  .cols { grid-template-columns:repeat(3, max-content); column-gap:64px; margin-top:56px; }
+  .cols { grid-template-columns:repeat(3, max-content); column-gap:64px; margin-top:40px; }
   .col:last-child { grid-column:auto; }
-  .bottom { flex-direction:row; align-items:center; justify-content:space-between; margin-top:72px; }
+  .bottom { flex-direction:row; align-items:center; justify-content:space-between; margin-top:48px; }
 }
 @media (min-width: 1024px) {
-  .in { padding:88px 24px 0; }
+  .in { padding:64px 24px 0; }
   .lead { grid-column:1 / span 4; }
   .cols { grid-column:5 / -1; justify-content:end; margin-top:0; }
   .mark { margin-top:16px; }

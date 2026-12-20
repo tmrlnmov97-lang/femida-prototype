@@ -129,7 +129,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 
 <style scoped>
 .pr { --k800:#1A1A1A; --k700:#454545; --k600:#747474; --k500:#9A9A9A; --line:rgba(26,26,26,.10); --b600:#2550B5; --b500:#2E61D2; --b50:#EEF3FD;
-  background:#F5F5F5; color:var(--k800); padding:64px 0 96px; scroll-margin-top:24px;
+  background:#F5F5F5; color:var(--k800); padding:40px 0 24px; scroll-margin-top:48px;
   font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
 
 /* heading — one line, like section 3 */
@@ -215,7 +215,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 
 /* desktop: three columns, the ladder left → right (Davit last) */
 @media (min-width: 640px) {
-  .pr { padding:104px 0 128px; scroll-margin-top:0; }
+  .pr { padding:64px 0 40px; scroll-margin-top:40px; }
   .h2 { font-size:56px; line-height:60px; }
   .h2.hy { font-size:40px; line-height:52px; }
   .sub { margin-top:16px; font-size:17px; line-height:26px; }
@@ -227,7 +227,7 @@ onBeforeUnmount(() => { (sc || window).removeEventListener('scroll', tick); wind
 }
 @media (min-width: 1024px) {
   .seg { display:none; }
-  .plans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-top:48px; padding:0 24px; overflow:visible; scroll-snap-type:none; }
+  .plans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-top:40px; padding:0 24px 24px; overflow:visible; scroll-snap-type:none; }
   .plans > .plan { flex:none; }
   /* subgrid: name / headline / line / action / price / features / note share rows across the three cards → prices line up */
   .plans { grid-template-rows:repeat(7, auto); row-gap:0; }
