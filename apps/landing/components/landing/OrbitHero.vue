@@ -463,30 +463,15 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 .oh.m .sub { top:210px; padding:0 30px; font-size:15px; line-height:22px; }
 .oh.m.lang-hy .sub { top:192px; padding:0 20px; }
 .oh.m .sub :deep(br) { display:none; }
-/* bust + ring, like desktop at ×0.65; the ring is back (user mock 20.12) */
-.oh.m .scene { width:390px; height:744px; perspective:1290px; perspective-origin:325px 552px; }
-.oh.m .man { left:-42px; top:350px; width:470px; height:380px;
-  -webkit-mask-image:linear-gradient(#000 84%, transparent 100%); mask-image:linear-gradient(#000 84%, transparent 100%); } /* only the very foot fades under the CTA */
-.oh.m .ringwrap { left:197px; top:500px; }
-.oh.m .orb { transform:scale3d(.5,.5,.5) rotateX(15.7deg) rotateZ(-2.8deg); }
-/* side cards — the desktop cards (icon, heading, line), compact, above the bust left and right */
-.oh.m .card { width:130px; height:128px; border-radius:20px; }
-.oh.m .cardL { left:18px; top:290px; }
-.oh.m .cardR { left:242px; top:300px; }
-.oh.m.lang-hy .cardL { top:306px; } .oh.m.lang-hy .cardR { top:316px; }
-.oh.m .card .mark { left:14px; top:14px; width:28px; height:28px; }
-.oh.m .card .spark .main { width:14px; height:16px; }
-.oh.m .card .spark .mini { left:17px; top:3px; width:5px; height:6px; }
-.oh.m .cardR .stack { left:14px; top:14px; }
-.oh.m .cardR .stack i { width:26px; height:26px; margin-left:-7px; font-size:6.5px; box-shadow:0 0 0 1.5px #fff; }
-.oh.m .cardR .stack i:first-child { margin-left:0; }
-.oh.m .cardR .stack i:not(.f-add) { padding-right:7px; }
-.oh.m .cardR .stack .f-add { box-shadow:0 0 0 1.5px #fff, 0 2px 6px rgba(26,26,26,.14); }
-.oh.m .cardR .stack .f-add svg { width:9px; height:9px; }
-.oh.m .card h4 { left:14px; top:52px; font-size:13.5px; line-height:17px; }
-.oh.m .card p { left:14px; top:90px; font-size:11px; line-height:14px; }
-.oh.m.lang-hy .card h4 { top:52px; font-size:12px; line-height:15.5px; }
-.oh.m.lang-hy .card p { top:87px; font-size:10px; line-height:13px; }
+/* bust + ring only (user 20.12: «убери карточки, оставь только кольцо… эффектно, как на вебе») —
+   desktop proportions: bust 500 wide (×0.69 of 722), ring at the same spot on the head, ×0.57 */
+.oh.m .card { display:none; }
+.oh.m .scene { width:390px; height:744px; perspective:1370px; perspective-origin:335px 528px; }
+.oh.m .man { left:-55px; top:314px; width:500px; height:404px;
+  -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
+.oh.m .ringwrap { left:199px; top:484px; }
+.oh.m .orb { transform:scale3d(.57,.57,.57) rotateX(15.7deg) rotateZ(-2.8deg); }
+.oh.m.lang-hy .man { top:330px; } .oh.m.lang-hy .ringwrap { top:500px; } .oh.m.lang-hy .scene { perspective-origin:335px 544px; }
 /* phone CTA */
 .mcta { left:47px; top:670px; width:296px; z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
