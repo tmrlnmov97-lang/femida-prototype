@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { ref, reactive, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 
 // Landing hero v2 «Orbit» — the user's reference (21st.dev OrbitHero / «Mindly», 19.12.2026) ported to Vue for Femida.
 // Mechanics kept 1:1: a fixed 1440×1000 stage scaled to the section width; a ring of curved panels (each cut into thin
@@ -59,6 +59,12 @@ const isStill = ref(false);
 const isMobile = ref(false); // < 640px → the 390 layout (breakpoint scale 1440 / 1024 / 390)
 const isTab = ref(false); // 640–1023: compact fixed bar with the menu sheet
 const menuOpen = ref(false);
+// menu open (phone / tablet): the page under it doesn't scroll, Esc closes it
+const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') menuOpen.value = false; };
+watch(menuOpen, (o) => {
+  const pg = document.querySelector<HTMLElement>('.orbit-page'); if (pg) pg.style.overflow = o ? 'hidden' : '';
+  if (o) window.addEventListener('keydown', onEsc); else window.removeEventListener('keydown', onEsc);
+});
 function setLang(l: Lang) {
   lang.value = l;
   try { localStorage.setItem('oh-lang', l); } catch {}
@@ -200,7 +206,7 @@ onMounted(() => {
   ensureRing = () => { if (built || isMobile.value) return; built = true; if (ric) ric(build, { timeout: 400 }); else setTimeout(build, 60); };
   ensureRing();
 });
-onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
+onBeforeUnmount(() => { window.removeEventListener('keydown', onEsc); ro?.disconnect(); io?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
 </script>
 
 <template>
@@ -220,16 +226,26 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
           <div class="right">
             <a class="ghost" :href="appUrl">{{ t('signin') }}</a>
             <a class="hk-btn lg pri" :href="appUrl">{{ t('cta') }}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a>
-            <button v-if="isMobile || isTab" type="button" class="mnu" :aria-expanded="menuOpen" :aria-label="lang === 'hy' ? 'Մենյու' : 'Menu'" @click="menuOpen = !menuOpen">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path v-if="!menuOpen" d="M3 7h14M3 13h14" /><path v-else d="M5 5l10 10M15 5 5 15" /></svg>
-            </button>
+            <button v-if="isMobile || isTab" type="button" class="mnu" :class="{ open: menuOpen }" :aria-expanded="menuOpen" aria-controls="oh-menu"
+                    :aria-label="lang === 'hy' ? 'Մենյու' : 'Menu'" @click="menuOpen = !menuOpen"><span /><span /></button>
           </div>
         </header>
-        <!-- phone menu sheet: the nav, under the bar (Sign in sits in the bar itself) -->
-        <nav v-if="(isMobile || isTab) && menuOpen" class="abs msheet" aria-label="Main">
-          <a v-for="l in navLinks" :key="l" :href="navHref(l)" @click="navGo($event, l)">{{ t(l) }}</a>
-        </nav>
       </div>
+      <!-- phone / tablet menu v2 (20.12, «бургер раскрой по-современнее»): a full-screen frosted panel under the bar (real px, outside
+           the scaled stage) — big links on hairlines that rise in one by one, the blue CTA + mail at the foot. Sign in stays in the bar. -->
+      <Transition name="mm">
+        <div v-if="(isMobile || isTab) && menuOpen" id="oh-menu" class="mm" @click.self="menuOpen = false">
+          <nav class="mm-nav" aria-label="Main">
+            <a v-for="(l, i) in navLinks" :key="l" class="mm-a" :style="{ '--i': i }" :href="navHref(l)" @click="navGo($event, l)">
+              <span>{{ t(l) }}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+            </a>
+          </nav>
+          <div class="mm-foot" :style="{ '--i': navLinks.length }">
+            <a class="hk-btn lg pri mm-cta" :href="appUrl">{{ t('cta') }}</a>
+            <a class="mm-mail" href="mailto:femidai@femid.ai">femidai@femid.ai</a>
+          </div>
+        </div>
+      </Transition>
     </div>
   </Teleport>
   <section ref="root" class="oh" :class="['lang-' + lang, { still: isStill, m: isMobile }]" aria-labelledby="oh-title">
@@ -515,14 +531,14 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 .oh.m .ghost:hover { background:#333; }
 .oh.m .ghost:active { background:#000; }
 .oh.m .ghost:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; }
-.mnu { width:40px; height:40px; margin-left:4px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; color:var(--k800); cursor:pointer; }
+.mnu { position:relative; width:40px; height:40px; margin-left:4px; border:0; border-radius:10px; background:transparent; color:var(--k800); cursor:pointer; }
 .mnu:hover { background:rgba(26,26,26,.05); }
 .mnu:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; }
-.mnu svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; fill:none; }
-.msheet { left:16px; top:76px; width:358px; padding:8px; border-radius:14px; background:rgba(255,255,255,.96); z-index:40;
-  box-shadow:0 1px 2px rgba(26,26,26,.05), 0 20px 40px -16px rgba(26,26,26,.22); display:flex; flex-direction:column; }
-.msheet a { height:48px; padding:12px; border-radius:8px; font-size:16px; line-height:24px; font-weight:500; color:var(--k800); }
-.msheet a:hover { background:rgba(26,26,26,.04); }
+/* burger → × : two lines meet in the middle and turn */
+.mnu span { position:absolute; left:10px; width:20px; height:1.6px; border-radius:1px; background:currentColor; transition:transform .4s cubic-bezier(.2,.8,.2,1); }
+.mnu span:first-child { top:15.5px; } .mnu span:last-child { top:22.9px; }
+.mnu.open span:first-child { transform:translateY(3.7px) rotate(45deg); }
+.mnu.open span:last-child { transform:translateY(-3.7px) rotate(-45deg); }
 .oh.m .h1 { top:98px; padding:0 16px; }
 .oh.m .h1 .l1, .oh.m .h1 .l2 { font-size:56px; line-height:52px; }
 .oh.m .h1.hy .l1, .oh.m .h1.hy .l2 { font-size:34px; line-height:42px; }
@@ -541,7 +557,31 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 /* fixed nav layer: no box of its own (clicks pass through), only the bar and the phone menu sheet take pointer events */
 .oh.oh-bar, .oh.oh-bar.m { position:fixed; left:0; top:0; width:100%; height:0; overflow:visible; background:none; z-index:60; pointer-events:none; }
 .oh.oh-bar .oh-stage.bar-stage { height:0; }
-.oh-bar .hdr, .oh-bar .msheet { pointer-events:auto; }
+.oh-bar .hdr { pointer-events:auto; }
+.oh.oh-bar .oh-stage.bar-stage { z-index:2; } /* the bar stays above the menu panel */
+/* menu panel (phone / tablet) — real px, full screen under the bar */
+.mm { position:fixed; inset:0; z-index:1; display:flex; flex-direction:column; pointer-events:auto; overflow-y:auto; color:var(--k800, #1A1A1A);
+  font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+  padding:calc(var(--bar-h, 68px) + 20px) 20px calc(24px + env(safe-area-inset-bottom));
+  background:rgba(245,245,245,.94); -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5); }
+.oh-bar.tab .mm { padding-left:24px; padding-right:24px; }
+.mm-nav { display:flex; flex-direction:column; }
+.oh .mm-a { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:68px; padding:12px 4px; border-bottom:1px solid rgba(26,26,26,.10);
+  font-size:30px; line-height:36px; font-weight:600; letter-spacing:-.025em; color:var(--k800); }
+.oh.lang-hy .mm-a { font-size:23px; line-height:32px; letter-spacing:-.01em; }
+.mm-a svg { flex:0 0 20px; width:20px; height:20px; fill:none; stroke:var(--k600); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s cubic-bezier(.2,.8,.2,1), stroke .2s ease; }
+.mm-a:active svg, .mm-a:hover svg { transform:translate(2px, -2px); stroke:var(--k800); }
+.mm-a:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; border-radius:6px; }
+.mm-foot { margin-top:auto; padding-top:32px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+.mm-cta { width:100%; height:52px; }
+.oh .mm-mail { font-size:15px; line-height:22px; color:var(--k600); }
+/* open: the panel fades in, the rows rise one by one; close: a quick fade */
+.mm-a, .mm-foot { animation:mm-rise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(60ms + var(--i) * 45ms); }
+@keyframes mm-rise { from { opacity:0; transform:translate3d(0, 14px, 0); } to { opacity:1; transform:none; } }
+.mm-enter-active { transition:opacity .25s ease; }
+.mm-leave-active { transition:opacity .18s ease; }
+.mm-enter-from, .mm-leave-to { opacity:0; }
+@media (prefers-reduced-motion: reduce) { .mm-a, .mm-foot { animation:none; } .mnu span { transition:none; } }
 /* desktop / tablet (user 20.12 «нав бар сделай по сетке»): the fixed bar no longer scales with the hero stage — it sits on the page grid
    every section uses (max 1248, 24px gutters → 96px edges at 1440), at real size; phones keep the 390-space bar (16px edges = grid) */
 .oh.oh-bar:not(.m) .oh-stage.bar-stage { transform:none; width:100%; }
@@ -550,7 +590,6 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 /* tablet 640–1023: compact bar — logo · Sign in · CTA · menu; the nav moves into the sheet (as on phones), right under the bar */
 .oh.oh-bar.tab .nav { display:none; }
 .oh.oh-bar.tab .hdr { grid-template-columns:1fr auto; }
-.oh.oh-bar.tab .msheet { left:auto; right:24px; top:88px; width:280px; }
 @media (max-width: 1279px) {
   .oh.oh-bar:not(.m) .hdr { height:64px; padding:0 8px 0 20px; }
   .oh.oh-bar:not(.m) .word { font-size:22px; line-height:28px; }
