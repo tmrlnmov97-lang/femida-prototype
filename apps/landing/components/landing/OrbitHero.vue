@@ -15,7 +15,9 @@ const props = withDefaults(defineProps<{ ringSeconds?: number }>(), { ringSecond
 
 const base = useRuntimeConfig().app.baseURL || '/';
 const appUrl = useRuntimeConfig().public.appUrl as string;
-const themis = `${base}hero/themis-bust.png`;
+// bust as WebP in 3 widths (20.12, «чтобы трафика не жрал»): 42 / 82 / 113 KB instead of the 1.6 MB PNG; the browser picks by screen
+const themis = `${base}hero/themis-bust-1396.webp`;
+const themisSet = [700, 1100, 1396].map((w) => `${base}hero/themis-bust-${w}.webp ${w}w`).join(', ');
 
 useHead({
   link: [
@@ -71,7 +73,7 @@ type Panel = [number, number, number, number, string, any?];
 // 10.4px note). Copy is Femida's (one short word + a note, like the reference); icon tiles are Femida blue tints;
 // photo tiles are the reference's own images (public/hero/ring-{m,n,h}.webp).
 // Femida-themed tiles (20.12): m = scales of justice, n = courthouse columns, h = open law book (b/w, generated in Figma AI).
-const IMG: Record<string, string> = { m: `${base}hero/ring-scales.jpg`, n: `${base}hero/ring-columns.jpg`, h: `${base}hero/ring-book.jpg` };
+const IMG: Record<string, string> = { m: `${base}hero/ring-scales.webp`, n: `${base}hero/ring-columns.webp`, h: `${base}hero/ring-book.webp` }; // 600w WebP, ~7 KB each
 const CHAT = '<svg viewBox="0 0 12 12"><path d="M6 1.3C3.2 1.3 1.2 3.1 1.2 5.4c0 1.2.6 2.3 1.6 3l-.4 2 2.1-1.1c.5.1 1 .2 1.5.2 2.8 0 4.8-1.8 4.8-4.1S8.8 1.3 6 1.3z" fill="#fff"/></svg>';
 // Every panel = the ECHR card's size (user 19.12: «все этого размера, тонкие и длинные»): arc 38.9° × 74px.
 const A = 38.9, PH = 74;
@@ -103,6 +105,7 @@ const spinRef = ref<HTMLDivElement | null>(null);
 let ro: ResizeObserver | null = null;
 let fit: (() => void) | null = null;
 let raf = 0;
+let io: IntersectionObserver | null = null;
 let pathEl: HTMLDivElement | null = null;
 
 onMounted(() => {
@@ -127,6 +130,14 @@ onMounted(() => {
       el.style.setProperty('--m-bh', `${bh}px`);
       el.style.setProperty('--m-bw', `${bw}px`);
       el.style.setProperty('--m-bl', `${195 - bw / 2}px`);
+      // ring sits on the head exactly as on desktop (bust 722 @353/442 → ring 720/688, perspective 1980 @ +196/+64),
+      // scaled with the bust; ring ×0.73 of desktop so it stays inside a 360–430 screen
+      const k = bw / 722, bl = 195 - bw / 2, bt = H - 4 - bh, rl = bl + 367 * k, rt = bt + 246 * k;
+      el.style.setProperty('--m-rl', `${rl}px`);
+      el.style.setProperty('--m-rt', `${rt}px`);
+      el.style.setProperty('--m-rs', String(0.8 * k));
+      el.style.setProperty('--m-pp', `${1980 * k}px`);
+      el.style.setProperty('--m-po', `${rl + 196 * k}px ${rt + 64 * k}px`);
     }
   };
   ro = new ResizeObserver(fit); ro.observe(el); window.addEventListener('resize', fit); fit();
@@ -138,7 +149,9 @@ onMounted(() => {
   showStates.value = /[?&]states/.test(location.search);
   const still = navigator.webdriver || /[?&]still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
   isStill.value = still; // reactive: a manual classList.add was wiped when :class re-rendered on a language change
-  const R = 339, MAXSTEP = 3.4, SPEED = 360 / props.ringSeconds;
+  // ring is built after the first paint (headline + bust show at once), with fewer strips on phones, and pauses off-screen
+  const build = () => {
+  const R = 339, MAXSTEP = isMobile.value ? 5.6 : 3.4, SPEED = 360 / props.ringSeconds;
   pathEl = document.createElement('div'); pathEl.className = 'path';
   pathEl.style.cssText = `width:${2 * (R + 3)}px;height:${2 * (R + 3)}px;left:${-(R + 3)}px;top:${-(R + 3)}px;transform:translateY(-52px) rotateX(90deg)`;
   spin.parentNode!.insertBefore(pathEl, spin);
@@ -160,11 +173,16 @@ onMounted(() => {
   };
   place(0);
   if (still) return;
+  let onScreen = true;
+  io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }); io.observe(el);
   const t0 = performance.now();
-  const f = (now: number) => { if (!isMobile.value) place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); }; // ring is hidden on phones — don't spin it
+  const f = (now: number) => { if (onScreen) place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); };
   f(t0);
+  };
+  const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
+  if (ric) ric(build, { timeout: 400 }); else setTimeout(build, 60);
 });
-onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
+onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
 </script>
 
 <template>
@@ -207,7 +225,7 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
         <path class="pulse r" d="M1237 536C1237 590 1110 580 1091 617" />
       </svg>
       <div class="abs scene" aria-hidden="true"><div class="world">
-        <img class="man" :src="themis" alt="">
+        <img class="man" :src="themis" :srcset="themisSet" sizes="(max-width: 639px) 140vw, 50vw" alt="" fetchpriority="high" decoding="async">
         <div class="ringwrap"><div class="orb"><div ref="spinRef" class="spin" /></div></div>
       </div></div>
 
@@ -348,7 +366,7 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 .man { position:absolute; left:353px; top:442px; width:722px; height:583px; max-width:none; transform:translateZ(0); }
 .ringwrap { position:absolute; left:720px; top:688px; width:0; height:0; transform-style:preserve-3d; }
 .orb { position:absolute; left:0; top:0; transform-style:preserve-3d; transform:scale3d(1.1,1.1,1.1) rotateX(15.7deg) rotateZ(-2.8deg); }
-.spin { position:absolute; left:0; top:0; transform-style:preserve-3d; }
+.spin { position:absolute; left:0; top:0; transform-style:preserve-3d; will-change:transform; }
 .oh :deep(.pnl) { position:absolute; left:0; top:0; transform-style:preserve-3d; }
 .oh :deep(.path) { position:absolute; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(30,30,30,.15); clip-path:inset(0 0 50% 0); }
 .oh :deep(.st) { position:absolute; overflow:hidden; transition:opacity .5s; }
@@ -481,10 +499,11 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 /* bust + ring only (user 20.12: «убери карточки, оставь только кольцо… эффектно, как на вебе») —
    desktop proportions: bust 500 wide (×0.69 of 722), ring at the same spot on the head, ×0.57 */
 .oh.m .card { display:none; }
-.oh.m .scene { width:390px; height:var(--m-h,744px); perspective:1370px; perspective-origin:335px 528px; }
+.oh.m .scene { width:390px; height:var(--m-h,744px); perspective:var(--m-pp,1370px); perspective-origin:var(--m-po,335px 528px); }
 .oh.m .man { left:var(--m-bl,-55px); top:var(--m-bt,314px); width:var(--m-bw,500px); height:var(--m-bh,404px);
   -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
-.oh.m .ringwrap { display:none; } /* user 20.12: «анимашку с кольцами убираем» — phone shows the bust alone */
+.oh.m .ringwrap { left:var(--m-rl,199px); top:var(--m-rt,484px); } /* ring back on phones (user 20.12: «верни кольцо, эстетично, как в вебе») */
+.oh.m .orb { transform:scale3d(var(--m-rs,.55),var(--m-rs,.55),var(--m-rs,.55)) rotateX(15.7deg) rotateZ(-2.8deg); }
 /* phone CTA */
 .mcta { left:16px; top:calc(var(--m-h,744px) - 72px); width:358px; /* on the 16px grid, no arrow (user 20.12) */ z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
