@@ -104,6 +104,7 @@ const showStates = ref(false); // ?states → all button states in a row
 const spinRef = ref<HTMLDivElement | null>(null);
 let ro: ResizeObserver | null = null;
 let fit: (() => void) | null = null;
+let ensureRing: (() => void) | null = null; // builds the 3D ring once, only on desktop layouts
 let raf = 0;
 let io: IntersectionObserver | null = null;
 let pathEl: HTMLDivElement | null = null;
@@ -119,6 +120,7 @@ onMounted(() => {
     const s = m ? w / 390 : Math.min(w / 1440, h / 1000);
     el.style.setProperty('--oh-s', String(s));
     el.style.setProperty('--oh-x', m ? '0px' : `${Math.max(0, (w - 1440 * s) / 2)}px`);
+    if (!m) ensureRing?.();
     if (m) {
       const H = Math.max(560, Math.round(h / s));                        // stage height in 390-space
       const sub = el.querySelector<HTMLElement>('.sub');
@@ -151,7 +153,7 @@ onMounted(() => {
   isStill.value = still; // reactive: a manual classList.add was wiped when :class re-rendered on a language change
   // ring is built after the first paint (headline + bust show at once), with fewer strips on phones, and pauses off-screen
   const build = () => {
-  const R = 339, MAXSTEP = isMobile.value ? 5.6 : 3.4, SPEED = 360 / props.ringSeconds;
+  const R = 339, MAXSTEP = 3.4, SPEED = 360 / props.ringSeconds;
   pathEl = document.createElement('div'); pathEl.className = 'path';
   pathEl.style.cssText = `width:${2 * (R + 3)}px;height:${2 * (R + 3)}px;left:${-(R + 3)}px;top:${-(R + 3)}px;transform:translateY(-52px) rotateX(90deg)`;
   spin.parentNode!.insertBefore(pathEl, spin);
@@ -180,7 +182,9 @@ onMounted(() => {
   f(t0);
   };
   const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
-  if (ric) ric(build, { timeout: 400 }); else setTimeout(build, 60);
+  let built = false; // phones never build the ring (user 20.12: «убери всё же с мобилки») — no DOM, no loop, no tile images
+  ensureRing = () => { if (built || isMobile.value) return; built = true; if (ric) ric(build, { timeout: 400 }); else setTimeout(build, 60); };
+  ensureRing();
 });
 onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
 </script>
@@ -204,10 +208,9 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
           </button>
         </div>
       </header>
-      <!-- phone menu sheet: the nav + Sign in, under the bar -->
+      <!-- phone menu sheet: the nav, under the bar (Sign in sits in the bar itself) -->
       <nav v-if="isMobile && menuOpen" class="abs msheet" aria-label="Main">
         <a v-for="l in navLinks" :key="l" href="#" @click="menuOpen = false">{{ t(l) }}</a>
-        <a class="msign" :href="appUrl">{{ t('signin') }}</a>
       </nav>
 
       <h1 id="oh-title" class="abs h1" :class="lang"><span class="l1">{{ t('h1a') }}</span><span class="l2">{{ t('h1b') }}</span></h1>
@@ -479,8 +482,13 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 .oh.m { height:calc(var(--m-h,744px) * var(--oh-s,1)); }
 .oh.m .oh-stage { width:390px; height:var(--m-h,744px); }
 .oh.m .hdr { left:16px; top:12px; width:358px; height:56px; padding:0 8px 0 18px; border-radius:16px; grid-template-columns:1fr auto; }
-.oh.m .nav, .oh.m .ghost, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states, .oh.m .hdr .hk-btn { display:none; }
+.oh.m .nav, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states, .oh.m .hdr .hk-btn { display:none; }
 .oh.m .word { font-size:22px; line-height:28px; }
+/* phone bar: Sign in always visible next to the menu (user 20.12: «сразу показать кнопку входа, это важно») — outlined secondary,
+   so the one blue action stays «Try for free» at the bottom */
+.oh.m .ghost { height:40px; padding:0 16px; display:inline-flex; align-items:center; border-radius:10px; font-size:15px; line-height:20px;
+  box-shadow:inset 0 0 0 1px rgba(26,26,26,.14); }
+.oh.m .ghost:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; }
 .mnu { width:40px; height:40px; margin-left:4px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; color:var(--k800); cursor:pointer; }
 .mnu:hover { background:rgba(26,26,26,.05); }
 .mnu:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; }
@@ -489,7 +497,6 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
   box-shadow:0 1px 2px rgba(26,26,26,.05), 0 20px 40px -16px rgba(26,26,26,.22); display:flex; flex-direction:column; }
 .msheet a { height:48px; padding:12px; border-radius:8px; font-size:16px; line-height:24px; font-weight:500; color:var(--k800); }
 .msheet a:hover { background:rgba(26,26,26,.04); }
-.msheet .msign { margin-top:4px; border-top:1px solid rgba(26,26,26,.08); border-radius:0 0 8px 8px; font-weight:600; }
 .oh.m .h1 { top:98px; padding:0 16px; }
 .oh.m .h1 .l1, .oh.m .h1 .l2 { font-size:56px; line-height:52px; }
 .oh.m .h1.hy .l1, .oh.m .h1.hy .l2 { font-size:34px; line-height:42px; }
@@ -502,8 +509,7 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 .oh.m .scene { width:390px; height:var(--m-h,744px); perspective:var(--m-pp,1370px); perspective-origin:var(--m-po,335px 528px); }
 .oh.m .man { left:var(--m-bl,-55px); top:var(--m-bt,314px); width:var(--m-bw,500px); height:var(--m-bh,404px);
   -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
-.oh.m .ringwrap { left:var(--m-rl,199px); top:var(--m-rt,484px); } /* ring back on phones (user 20.12: «верни кольцо, эстетично, как в вебе») */
-.oh.m .orb { transform:scale3d(var(--m-rs,.55),var(--m-rs,.55),var(--m-rs,.55)) rotateX(15.7deg) rotateZ(-2.8deg); }
+.oh.m .ringwrap { display:none; } /* phones: bust only, no ring (user 20.12) */
 /* phone CTA */
 .mcta { left:16px; top:calc(var(--m-h,744px) - 72px); width:358px; /* on the 16px grid, no arrow (user 20.12) */ z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
