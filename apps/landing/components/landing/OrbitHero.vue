@@ -555,7 +555,8 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onEsc); ro?.discon
 /* ring back on phones (user 20.12: «верни эту карусель с анимацией… максимально эстетично и аккуратно»): on the head exactly as on
    desktop, scaled with the bust (×0.8·k ≈ 0.55), same tilt; perspective scaled the same way so the depth reads identically */
 .oh.m .ringwrap { left:var(--m-rl,325px); top:var(--m-rt,500px); }
-.oh.m .orb { transform:scale3d(calc(1.1 * var(--m-rs,.55)), calc(1.1 * var(--m-rs,.55)), calc(1.1 * var(--m-rs,.55))) rotateX(15.7deg) rotateZ(-2.8deg); }
+/* tilt v2 (user 20.12 «чуть с наклоном, но эстетично»): rotateX 18°, rotateZ −8° — the ring rises to the right along the turn of the head */
+.oh.m .orb { transform:scale3d(calc(1.1 * var(--m-rs,.55)), calc(1.1 * var(--m-rs,.55)), calc(1.1 * var(--m-rs,.55))) rotateX(18deg) rotateZ(-8deg); }
 /* phone CTA */
 .mcta { left:16px; top:calc(var(--m-h,744px) - 72px); width:358px; /* on the 16px grid, no arrow (user 20.12) */ z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 /* fixed nav layer: no box of its own (clicks pass through), only the bar and the phone menu sheet take pointer events */
