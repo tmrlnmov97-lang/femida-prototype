@@ -197,15 +197,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
   --b600:#2550B5; --b500:#2E61D2; --b50:#EEF3FD; --amber:#B4690E; --amber50:#FDF3E4; --red:#C2352C; --red50:#FCEDEC;
   background:var(--bg); color:var(--k800); padding:calc(var(--bar-h, 68px) + 20px) 0 16px; /* clears the fixed nav bar (12+56 in 390-space) */ font-family:'Noto Sans','Noto Sans Armenian',system-ui,sans-serif; }
 
-/* one screen: the card takes what the heading block leaves (100dvh − chrome), clamped */
-.sc { --card-h:clamp(300px, calc(100dvh - 342px - var(--bar-h, 68px) + 28px), 460px); }
-.sc.lang-hy { --card-h:clamp(300px, calc(100dvh - 414px - var(--bar-h, 68px) + 28px), 460px); }
+/* phones (mobile first, 20.12.2026 — user: «контент чтобы весь был, как на вебе»): the card is as tall as its content, so the
+   whole mock shows on every phone (it was cut by up to half on iPhone 14 when the card was squeezed to fit one screen).
+   The row's cards stretch to the tallest one; tablet / desktop keep the one-screen height below. */
 /* small phones (SE): swipe only, the peeking card already says «there is more» */
-@media (max-width: 639px) and (max-height: 720px) {
-  .sc .arrows { display:none; }
-  .sc { --card-h:clamp(300px, calc(100dvh - 278px - var(--bar-h, 68px) + 28px), 460px); }
-  .sc.lang-hy { --card-h:clamp(250px, calc(100dvh - 350px - var(--bar-h, 68px) + 28px), 460px); }
-}
+@media (max-width: 639px) and (max-height: 720px) { .sc .arrows { display:none; } }
 @media (min-width: 640px) {
   .sc { --card-h:clamp(360px, calc(100dvh - 356px - var(--bar-h, 88px)), 540px); }
   .sc.lang-hy { --card-h:clamp(360px, calc(100dvh - 366px - var(--bar-h, 88px)), 540px); }
@@ -241,7 +237,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 .track { display:flex; gap:12px; margin-top:24px; padding:0 16px 20px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:16px;
   scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
 .track::-webkit-scrollbar { display:none; }
-.card { position:relative; flex:0 0 auto; width:min(82vw, 320px); height:var(--card-h); padding:24px 22px 0; border-radius:24px; background:#fff;
+.card { position:relative; flex:0 0 auto; width:min(82vw, 320px); padding:24px 22px 0; border-radius:24px; background:#fff;
   border:1px solid rgba(26,26,26,.10); box-shadow:0 1px 2px rgba(26,26,26,.04), 0 10px 28px -12px rgba(26,26,26,.12); overflow:hidden; scroll-snap-align:start; display:flex; flex-direction:column; }
 .ct { margin:0; font-size:20px; line-height:26px; font-weight:600; letter-spacing:-.01em; }
 .cp { margin:8px 0 20px; font-size:15px; line-height:22px; color:var(--k600); }
@@ -249,7 +245,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
 .lang-hy .cp { font-size:14px; line-height:21px; }
 
 /* ── mock: a piece of the app, anchored to the bottom-right corner (like the reference) */
-.mock { position:relative; margin:auto -23px 0 0; flex:0 1 268px; min-height:0; padding:16px 16px 0; border-radius:16px 0 0 0; background:var(--soft);
+.mock { position:relative; margin:auto -23px 0 0; flex:none; min-height:0; padding:16px 16px 18px; border-radius:16px 0 0 0; background:var(--soft);
   box-shadow:inset 1px 1px 0 var(--line); display:flex; flex-direction:column; gap:10px; overflow:hidden; font-size:12px; line-height:17px; }
 .mock b { font-weight:600; color:var(--k800); }
 .meta { color:var(--k600); font-size:11px; line-height:15px; }
@@ -343,12 +339,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', sync));
   .sub { margin-top:16px; font-size:17px; line-height:26px; }
   .arrows { margin-top:24px; }
   .track { gap:16px; margin-top:32px; padding:0 max(24px, calc((100% - 1248px) / 2)) 24px; scroll-padding-inline:max(24px, calc((100% - 1248px) / 2)); }
-  .card { width:400px; padding:32px 32px 0; }
+  .card { width:400px; height:var(--card-h); padding:32px 32px 0; }
   .ct { font-size:24px; line-height:30px; }
   .cp { font-size:16px; line-height:24px; }
   .lang-hy .ct { font-size:21px; line-height:28px; }
   .lang-hy .cp { font-size:15px; line-height:23px; }
-  .mock { margin:auto -33px 0 8px; flex-basis:316px; padding:20px 20px 0; gap:12px; font-size:13px; line-height:19px; }
+  .mock { margin:auto -33px 0 8px; flex:0 1 316px; padding:20px 20px 0; gap:12px; font-size:13px; line-height:19px; }
   .meta { font-size:12px; line-height:16px; }
 }
 </style>
