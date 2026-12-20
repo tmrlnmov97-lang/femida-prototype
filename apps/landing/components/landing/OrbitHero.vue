@@ -484,10 +484,12 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 .oh.m .hdr { left:16px; top:12px; width:358px; height:56px; padding:0 8px 0 18px; border-radius:16px; grid-template-columns:1fr auto; }
 .oh.m .nav, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states, .oh.m .hdr .hk-btn { display:none; }
 .oh.m .word { font-size:22px; line-height:28px; }
-/* phone bar: Sign in always visible next to the menu (user 20.12: «сразу показать кнопку входа, это важно») — outlined secondary,
-   so the one blue action stays «Try for free» at the bottom */
-.oh.m .ghost { height:40px; padding:0 16px; display:inline-flex; align-items:center; border-radius:10px; font-size:15px; line-height:20px;
-  box-shadow:inset 0 0 0 1px rgba(26,26,26,.14); }
+/* phone bar: Sign in always visible next to the menu (user 20.12: «сразу показать кнопку входа, это важно»).
+   v2 (outline «не хорошо считывается»): solid near-black — reads as a button at a glance; the blue stays for «Try for free» below */
+.oh.m .ghost { height:40px; padding:0 18px; display:inline-flex; align-items:center; border-radius:10px; font-size:15px; line-height:20px;
+  background:var(--k800); color:#fff; }
+.oh.m .ghost:hover { background:#333; }
+.oh.m .ghost:active { background:#000; }
 .oh.m .ghost:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; }
 .mnu { width:40px; height:40px; margin-left:4px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; color:var(--k800); cursor:pointer; }
 .mnu:hover { background:rgba(26,26,26,.05); }
