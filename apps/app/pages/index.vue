@@ -175,7 +175,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 .user-msg { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; animation: user-in .42s cubic-bezier(.2, 1, .3, 1) both; transform-origin: 100% 100%; }
 @keyframes user-in { from { opacity: 0; transform: translateY(40px) scale(.96); } }
 /* AI Composer reference: light grey bubble, radius 20 with a tighter bottom-right corner */
-.bubble { max-width: 85%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--fd-panel-2); color: var(--fd-ink); white-space: pre-wrap; font: 400 15px/1.45 var(--fd-font-sans); }
+.bubble { max-width: 85%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--chat-bubble, var(--fd-panel-2)); color: var(--fd-ink); white-space: pre-wrap; font: 400 15px/1.45 var(--fd-font-sans); }
 .file-chip { display: flex; align-items: center; gap: 10px; height: 44px; max-width: 260px; padding: 0 12px 0 6px; border-radius: 14px; background: color-mix(in srgb, var(--fd-ink) 4%, var(--fd-panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fd-ink) 4%, transparent); }
 .file-chip .kind { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); background: linear-gradient(160deg, #5e5ce6cc, #5e5ce6); }
 .file-chip .kind.pdf { background: linear-gradient(160deg, #ff3b30cc, #ff3b30); }

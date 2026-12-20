@@ -1,7 +1,10 @@
 /* Prototype styles — tokens only. Glow/rim values mirror the fd/marketing/* Figma styles. */
 :root {
-  --fd-glow: rgb(52 211 153 / 0.16);
-  --fd-glow-soft: rgb(52 211 153 / 0.05);
+  /* dark v2 (20.12.2026, ChatGPT greys): no coloured glow; --fd-rail = the sidebar, --chat-bubble = the user's message */
+  --fd-glow: transparent;
+  --fd-glow-soft: transparent;
+  --fd-rail: #171717;
+  --chat-bubble: var(--fd-panel);
   --fd-rim-top: rgb(255 255 255 / 0.14);
   --fd-rim-bottom: rgb(255 255 255 / 0.04);
   --fd-overlay-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
@@ -16,6 +19,8 @@
   --fd-rim-bottom: rgb(0 0 0 / 0.07);
   --fd-overlay-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 22px 44px -18px rgb(0 0 0 / .4);
   --fd-card-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 24px 48px -28px rgb(0 0 0 / .35);
+  --fd-rail: var(--fd-bg);
+  --chat-bubble: var(--fd-panel-2);
 }
 
 html, body, #__nuxt { height: 100%; }

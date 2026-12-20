@@ -2,22 +2,22 @@
 :root {
   /* Dark — default theme */
   color-scheme: dark;
-  --fd-bg: #0D130F;
-  --fd-panel: #151E18;
-  --fd-panel-2: #1A241D;
-  --fd-line: #26352B;
-  --fd-ink: #E8EDE6;
-  --fd-muted: #7B8F82;
-  --fd-accent: #34D399;
-  --fd-accent-hover: #6EE7B7;
-  --fd-accent-soft: #122E22;
-  --fd-accent-text: #34D399;
-  --fd-on-accent: #0D130F;
+  --fd-bg: #212121;
+  --fd-panel: #303030;
+  --fd-panel-2: #3A3A3A;
+  --fd-line: #424242;
+  --fd-ink: #ECECEC;
+  --fd-muted: #B4B4B4;
+  --fd-accent: #ECECEC;
+  --fd-accent-hover: #CDCDCD;
+  --fd-accent-soft: #3A3A3A;
+  --fd-accent-text: #7AB7FF;
+  --fd-on-accent: #0D0D0D;
   --fd-amber: #F5B547;
-  --fd-amber-soft: #2D2A17;
+  --fd-amber-soft: #3A311E;
   --fd-red: #FF7A85;
-  --fd-red-soft: #2F2120;
-  --fd-focus: #34D399;
+  --fd-red-soft: #3D2426;
+  --fd-focus: #ECECEC;
   --fd-shadow: none;
   /* Scales — theme-independent */
   --fd-font-sans: 'Noto Sans Armenian','Noto Sans',system-ui,sans-serif;
