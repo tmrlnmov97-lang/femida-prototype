@@ -93,33 +93,34 @@ function run() {
         const ridge = 1 - Math.abs(2 * n - 1);
         const wisp = Math.pow(ridge, 5) * 1.7 + Math.pow(ridge, 14) * 1.4;
         const haze = Math.max(0, Math.min(1, (samp(T, x * 20 + 30 - t * 4, y * 20 + 90 + t * 3) - 0.3) * 1.7));
-        // three inks round a slowly turning wheel — blue since 20.12.2026 (user: «не фиолетового тона, а синего»):
-        // royal blue (our #2E61D2 family), azure, pale ice
+        // three inks round a slowly turning wheel — our brand blue #2E61D2 (user 20.12.2026: «прям наш синий»). The values
+        // are pre-tone-mapping: after the filmic roll-off below, a bright filament lands on #2E61D2 (46,97,210); the other
+        // two inks are a touch lighter / deeper of the same blue, just so the swirl has depth. Only the glass glint is white.
         const h = samp(T, u * 0.35 + 70 + t * 2, v * 0.35 + 10) * 2.2 + t * 0.08;
         const k1 = Math.max(0, Math.cos(h * 2.4)) ** 2, k2 = Math.max(0, Math.cos(h * 2.4 - 2.094)) ** 2, k3 = Math.max(0, Math.cos(h * 2.4 + 2.094)) ** 2;
         const ks = k1 + k2 + k3 + 1e-4;
-        const wr = (k1 * 0.18 + k2 * 0.22 + k3 * 0.55) / ks, wg = (k1 * 0.40 + k2 * 0.68 + k3 * 0.88) / ks, wb = (k1 * 1 + k2 * 1 + k3 * 1) / ks;
+        const wr = (k1 * 0.07 + k2 * 0.1 + k3 * 0.05) / ks, wg = (k1 * 0.22 + k2 * 0.28 + k3 * 0.17) / ks, wb = (k1 * 1 + k2 * 1 + k3 * 0.9) / ks;
         // tiny sparks drifting in the depth
         const st = samp(T, x * 70 + 13 + t * 6, y * 70 + 57);
         const spark = st > 0.8 ? Math.pow((st - 0.8) * 5, 3) * (0.6 + 0.4 * Math.sin(now / 300 + st * 40)) : 0;
         // thicker glass at the middle holds more light; the inside is a deep ink
         const body = 0.35 + 0.75 * z;
-        let R = (0.01 + haze * 0.04 + wisp * wr * 1.15) * body + spark * 0.8;
-        let G = (0.02 + haze * 0.12 + wisp * wg * 1.15) * body + spark * 0.9;
-        let B = (0.075 + haze * 0.34 + wisp * wb * 1.15) * body + spark;
+        let R = (0.008 + haze * 0.03 + wisp * wr * 1.15) * body + spark * 0.3;
+        let G = (0.018 + haze * 0.08 + wisp * wg * 1.15) * body + spark * 0.55;
+        let B = (0.07 + haze * 0.3 + wisp * wb * 1.15) * body + spark;
         // a caustic: light focused through the sphere onto its lower inside
         const cx = x - 0.1, cy = y - 0.55;
         const caus = Math.exp(-(cx * cx * 7 + cy * cy * 16)) * (0.3 + 0.22 * glow * breathe);
-        R += caus * 0.4; G += caus * 0.62; B += caus * 1.0;
+        R += caus * 0.12; G += caus * 0.28; B += caus * 1.0;
         // the core breathes while it works
         const core = Math.exp(-r2 * 4.2) * (0.05 + glow * (0.12 + 0.16 * breathe));
-        R += core * 0.7; G += core * 0.85; B += core * 1.0;
+        R += core * 0.12; G += core * 0.28; B += core * 1.0;
         // a dark band just inside the rim gives the glass its thickness
         const band = Math.max(0, Math.min(1, (r - 0.8) / 0.12)) * Math.max(0, Math.min(1, (0.985 - r) / 0.04));
         R *= 1 - band * 0.35; G *= 1 - band * 0.35; B *= 1 - band * 0.3;
         // Fresnel rim, with a faint oil-film shift of hue round it
         const fr = Math.pow(1 - z, 3.2), ang = Math.atan2(y, x);
-        R += fr * (0.42 + 0.12 * Math.sin(ang * 2 + 0.5)); G += fr * (0.62 + 0.18 * Math.sin(ang * 2 + 2.6)); B += fr * (0.95 + 0.12 * Math.sin(ang * 2 + 4.7));
+        R += fr * (0.16 + 0.04 * Math.sin(ang * 2 + 0.5)); G += fr * (0.34 + 0.06 * Math.sin(ang * 2 + 2.6)); B += fr * (1 + 0.1 * Math.sin(ang * 2 + 4.7));
         // the window reflection up and to the left, sharp, a soft sheen around it, and a softer glint low on the right
         const sx = x + 0.36, sy = y + 0.45;
         const spec = Math.exp(-(sx * sx * 30 + sy * sy * 48)), sheen = Math.exp(-(sx * sx * 4 + sy * sy * 6)) * 0.07;
@@ -162,10 +163,10 @@ const shadowStyle = () => ({ width: `${props.size * 0.8}px`, height: `${props.si
 <style scoped>
 .orb { position: relative; display: block; flex-shrink: 0; }
 .glow { position: absolute; border-radius: 50%; opacity: .55;
-  background: radial-gradient(circle, rgba(46,97,210,.30), rgba(80,170,255,.10) 45%, rgba(46,97,210,0) 70%); transition: opacity .6s ease, transform .6s ease; }
+  background: radial-gradient(circle, rgba(46,97,210,.32), rgba(46,97,210,.10) 45%, rgba(46,97,210,0) 70%); transition: opacity .6s ease, transform .6s ease; }
 .busy .glow { animation: orb-pulse 1.8s ease-in-out infinite; }
 @keyframes orb-pulse { 0%, 100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
-.contact { position: absolute; left: 50%; border-radius: 50%; background: radial-gradient(ellipse, rgba(15,35,90,.38), rgba(15,35,90,0) 70%); filter: blur(1.5px); }
+.contact { position: absolute; left: 50%; border-radius: 50%; background: radial-gradient(ellipse, rgba(18,40,100,.38), rgba(18,40,100,0) 70%); filter: blur(1.5px); }
 .cv { position: relative; display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .busy .glow { animation: none; } }
 </style>
