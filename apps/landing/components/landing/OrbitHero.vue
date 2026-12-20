@@ -140,12 +140,12 @@ onMounted(() => {
     }
     // fixed bar bottom edge — sections below clear it. Desktop/tablet bar is unscaled, on the page grid (user 20.12 «нав бар по сетке»)
     document.documentElement.style.setProperty('--bar-h', `${m ? Math.round(68 * s) : (w < 1280 ? 80 : 88)}px`);
-    if (!m) ensureRing?.();
+    ensureRing?.();
     if (m) {
       const H = Math.max(560, Math.round(h / s));                        // stage height in 390-space
       const sub = el.querySelector<HTMLElement>('.sub');
       const top = sub ? sub.offsetTop + sub.offsetHeight + 16 : 300;     // bust starts under the sub
-      const bh = Math.max(240, Math.min(460, H - 4 - top));               // bust height (1396×1127 art), foot ends at the bottom
+      const bh = Math.max(240, Math.min(540, H - 4 - top));               // bust height (1396×1127 art), foot ends at the bottom — fills the room under the sub
       const bw = bh * 1396 / 1127;
       el.style.setProperty('--m-h', `${H}px`);
       el.style.setProperty('--m-bt', `${H - 4 - bh}px`);
@@ -157,8 +157,9 @@ onMounted(() => {
       const k = bw / 722, bl = 195 - bw / 2, bt = H - 4 - bh, rl = bl + 367 * k, rt = bt + 246 * k;
       el.style.setProperty('--m-rl', `${rl}px`);
       el.style.setProperty('--m-rt', `${rt}px`);
-      el.style.setProperty('--m-rs', String(0.8 * k));
-      el.style.setProperty('--m-pp', `${1980 * k}px`);
+      // ring size fixed in 390-space (not tied to the bust): front cards stay legible, only the turning sides slip past the edges
+      const f = Math.min(0.5, 0.8 * k); el.style.setProperty('--m-rs', String(f));
+      el.style.setProperty('--m-pp', `${2480 * f}px`);
       el.style.setProperty('--m-po', `${rl + 196 * k}px ${rt + 64 * k}px`);
     }
   };
@@ -173,7 +174,7 @@ onMounted(() => {
   isStill.value = still; // reactive: a manual classList.add was wiped when :class re-rendered on a language change
   // ring is built after the first paint (headline + bust show at once), with fewer strips on phones, and pauses off-screen
   const build = () => {
-  const R = 339, MAXSTEP = 3.4, SPEED = 360 / props.ringSeconds;
+  const R = 339, MAXSTEP = isMobile.value ? 4.6 : 3.4, SPEED = 360 / props.ringSeconds; // phones: fewer strips (lighter), same look at ×0.55
   pathEl = document.createElement('div'); pathEl.className = 'path';
   pathEl.style.cssText = `width:${2 * (R + 3)}px;height:${2 * (R + 3)}px;left:${-(R + 3)}px;top:${-(R + 3)}px;transform:translateY(-52px) rotateX(90deg)`;
   spin.parentNode!.insertBefore(pathEl, spin);
@@ -202,8 +203,8 @@ onMounted(() => {
   f(t0);
   };
   const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
-  let built = false; // phones never build the ring (user 20.12: «убери всё же с мобилки») — no DOM, no loop, no tile images
-  ensureRing = () => { if (built || isMobile.value) return; built = true; if (ric) ric(build, { timeout: 400 }); else setTimeout(build, 60); };
+  let built = false; // phones build it too again (user 20.12: «в мобилке верни карусель… максимально эстетично и аккуратно»)
+  ensureRing = () => { if (built) return; built = true; if (ric) ric(build, { timeout: 400 }); else setTimeout(build, 60); };
   ensureRing();
 });
 onBeforeUnmount(() => { window.removeEventListener('keydown', onEsc); ro?.disconnect(); io?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
@@ -551,7 +552,10 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onEsc); ro?.discon
 .oh.m .scene { width:390px; height:var(--m-h,744px); perspective:var(--m-pp,1370px); perspective-origin:var(--m-po,335px 528px); }
 .oh.m .man { left:var(--m-bl,-55px); top:var(--m-bt,314px); width:var(--m-bw,500px); height:var(--m-bh,404px);
   -webkit-mask-image:linear-gradient(#000 86%, transparent 100%); mask-image:linear-gradient(#000 86%, transparent 100%); } /* only the very foot fades under the CTA */
-.oh.m .ringwrap { display:none; } /* phones: bust only, no ring (user 20.12) */
+/* ring back on phones (user 20.12: «верни эту карусель с анимацией… максимально эстетично и аккуратно»): on the head exactly as on
+   desktop, scaled with the bust (×0.8·k ≈ 0.55), same tilt; perspective scaled the same way so the depth reads identically */
+.oh.m .ringwrap { left:var(--m-rl,325px); top:var(--m-rt,500px); }
+.oh.m .orb { transform:scale3d(calc(1.1 * var(--m-rs,.55)), calc(1.1 * var(--m-rs,.55)), calc(1.1 * var(--m-rs,.55))) rotateX(15.7deg) rotateZ(-2.8deg); }
 /* phone CTA */
 .mcta { left:16px; top:calc(var(--m-h,744px) - 72px); width:358px; /* on the 16px grid, no arrow (user 20.12) */ z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 /* fixed nav layer: no box of its own (clicks pass through), only the bar and the phone menu sheet take pointer events */
