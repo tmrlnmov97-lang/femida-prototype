@@ -243,13 +243,13 @@ a.crumb:hover { color: var(--fd-ink); background: color-mix(in srgb, var(--fd-in
 @media (max-width: 767px) {
   .topbar { padding: 0 12px; gap: 8px; }
   .menu-btn { display: inline-grid; margin-left: -6px; }
-  .divider, .chev, .sources-btn .lbl, .counter .word { display: none; }
+  .divider, .chev, .sources-btn .lbl { display: none; } /* the counter keeps its word: «42» alone + a dash read as nothing (user 20.12) */
   .crumbs { margin-left: 0; }
   .crumb.current, .slash.lvl-2 { display: none; } /* phone: just the way back to the case */
   .crumb.lvl-1 { max-width: 46vw; padding: 0 6px; }
   .crumb.lvl-1::before { content: '‹ '; }
   .sources-btn { padding: 0 6px 0 10px; }
-  .counter { gap: 6px; padding: 0 10px; }
+  .counter { gap: 8px; padding: 0 8px; }
   .user { display: none; }
   .new-btn { display: inline-grid; margin-right: -6px; }
   .new-btn .pi { font-size: 17px; }
