@@ -54,12 +54,18 @@ function run() {
   const el = cv.value; if (!el) return;
   const ctx = el.getContext('2d'); if (!ctx) return;
   const T = noiseTex();
-  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-  const W = Math.max(16, Math.round(props.size * dpr));
+  // supersampled ×2 over the screen's pixels: the thin filaments are a pixel wide, so at 1× they alias into grain;
+  // drawn at 2× and scaled down by the browser they come out smooth (user 20.12: «качество шара низкое»)
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.min(240, Math.max(32, Math.round(props.size * dpr * 2)));
   el.width = W; el.height = W;
   const img = ctx.createImageData(W, W); const px = img.data;
   let t = Math.random() * 40, speed = busyNow ? 1 : 0.35, glow = busyNow ? 1 : 0, last = performance.now();
+  let drawn = 0;
   const frame = (now: number) => {
+    // at rest the swirl is slow — 30 fps is enough and halves the work; full 60 while it works
+    if (!busyNow && glow < 0.02 && now - drawn < 31 && drawn) { raf = requestAnimationFrame(frame); return; }
+    drawn = now;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const b = busyNow;
     speed += ((b ? 1 : 0.35) - speed) * Math.min(1, dt * 3);
