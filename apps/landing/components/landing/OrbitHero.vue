@@ -147,7 +147,7 @@ onMounted(() => {
   place(0);
   if (still) return;
   const t0 = performance.now();
-  const f = (now: number) => { if (!isMobile.value) place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); }; // ring is hidden on phones — don't spin it
+  const f = (now: number) => { place((now - t0) / 1000 * SPEED); raf = requestAnimationFrame(f); };
   f(t0);
 });
 onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('resize', fit); cancelAnimationFrame(raf); pathEl?.remove(); });
@@ -207,6 +207,8 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
         <h4 v-html="t('cardRh')" />
         <p v-html="t('cardRp')" />
       </div></div>
+      <!-- phone CTA: full-width button over the foot of the bust (user mock 20.12); desktop keeps the CTA in the header only -->
+      <a v-if="isMobile" class="abs mcta hk-btn lg pri" :href="appUrl">{{ t('cta') }}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
 
       <div class="abs badge" aria-hidden="true">
         <svg class="bspin" viewBox="0 0 90 90"><defs><path id="oh-circ" d="M45 45m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
@@ -441,47 +443,50 @@ onBeforeUnmount(() => { ro?.disconnect(); if (fit) window.removeEventListener('r
 /* ─── Phone 390 (20.12, «хорошую моб версию»). Same parts, re-composed for 390×722:
    bar 358×56 (wordmark · compact CTA · menu), headline 56/52 (hy 34/42), sub 15/22 centred, statue + ring at ×0.62 centred
    (ring bleeds off the edges), the two cards as a pair over the shoulders (×0.86, ±3°). Hidden: badge, connectors, grid, desktop nav. */
-.oh.m { height:calc(748px * var(--oh-s,1)); } /* +26px so the lower card shadow is not clipped */
-.oh.m .oh-stage { width:390px; height:748px; }
-.oh.m .hdr { left:16px; top:12px; width:358px; height:56px; padding:0 8px 0 16px; border-radius:14px; grid-template-columns:1fr auto; }
-.oh.m .nav, .oh.m .ghost, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states { display:none; }
+.oh.m { height:calc(744px * var(--oh-s,1)); }
+.oh.m .oh-stage { width:390px; height:744px; }
+.oh.m .hdr { left:16px; top:12px; width:358px; height:56px; padding:0 8px 0 18px; border-radius:16px; grid-template-columns:1fr auto; }
+.oh.m .nav, .oh.m .ghost, .oh.m .badge, .oh.m .lines, .oh.m .grid, .oh.m .states, .oh.m .hdr .hk-btn { display:none; }
 .oh.m .word { font-size:22px; line-height:28px; }
-.oh.m .hdr .hk-btn.lg { height:40px; padding:8px 14px; font-size:14px; gap:6px; }
 .mnu { width:40px; height:40px; margin-left:4px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; color:var(--k800); cursor:pointer; }
 .mnu:hover { background:rgba(26,26,26,.05); }
 .mnu:focus-visible { outline:2px solid #2E61D2; outline-offset:2px; }
-.mnu svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; fill:none; }
+.mnu svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; fill:none; }
 .msheet { left:16px; top:76px; width:358px; padding:8px; border-radius:14px; background:rgba(255,255,255,.96); z-index:40;
   box-shadow:0 1px 2px rgba(26,26,26,.05), 0 20px 40px -16px rgba(26,26,26,.22); display:flex; flex-direction:column; }
 .msheet a { height:48px; padding:12px; border-radius:8px; font-size:16px; line-height:24px; font-weight:500; color:var(--k800); }
 .msheet a:hover { background:rgba(26,26,26,.04); }
 .msheet .msign { margin-top:4px; border-top:1px solid rgba(26,26,26,.08); border-radius:0 0 8px 8px; font-weight:600; }
-.oh.m .h1 { top:100px; padding:0 16px; }
+.oh.m .h1 { top:98px; padding:0 16px; }
 .oh.m .h1 .l1, .oh.m .h1 .l2 { font-size:56px; line-height:52px; }
 .oh.m .h1.hy .l1, .oh.m .h1.hy .l2 { font-size:34px; line-height:42px; }
-.oh.m .sub { top:222px; padding:0 24px; font-size:15px; line-height:22px; }
-.oh.m.lang-hy .sub { top:198px; }
+.oh.m .sub { top:210px; padding:0 30px; font-size:15px; line-height:22px; }
+.oh.m.lang-hy .sub { top:192px; padding:0 20px; }
 .oh.m .sub :deep(br) { display:none; }
-.oh.m .scene { width:390px; height:722px; perspective:1228px; perspective-origin:316px 552px; }
-.oh.m .man { left:-68px; top:330px; width:518px; height:418px; } /* body fully visible down to the hero's bottom edge, like desktop (user 20.12: «тело заблюрено») */
-/* phone: no ring (user 20.12: «в мобилке уберём крутящиеся карточки») — the bust alone */
-.oh.m .ringwrap { display:none; }
-/* phone cards — the desktop cards, same look (user 20.12: «максимально как на вебе, но аккуратно»):
-   tilted squares with icon on top, real sizes (not a blurry scale), staggered left-high / right-low around the bust.
-   Phone shows icon + heading only, smaller card (user 20.12: «2-й текст на мобилке убрать, карточку поменьше»). */
-.oh.m .card { width:148px; height:128px; border-radius:22px; }
-.oh.m .cardL { left:20px; top:452px; }
-.oh.m .cardR { left:222px; top:574px; }
-.oh.m .card p { display:none; }
-.oh.m .card .mark { left:18px; top:18px; width:34px; height:34px; }
-.oh.m .card .spark .main { width:18px; height:20px; }
-.oh.m .card .spark .mini { left:21px; top:4px; width:6px; height:7px; }
-.oh.m .cardR .stack { left:18px; top:18px; }
-.oh.m .cardR .stack i { width:32px; height:32px; margin-left:-8px; font-size:7.5px; box-shadow:0 0 0 2px #fff; }
+/* bust + ring, like desktop at ×0.65; the ring is back (user mock 20.12) */
+.oh.m .scene { width:390px; height:744px; perspective:1290px; perspective-origin:325px 552px; }
+.oh.m .man { left:-42px; top:350px; width:470px; height:380px;
+  -webkit-mask-image:linear-gradient(#000 84%, transparent 100%); mask-image:linear-gradient(#000 84%, transparent 100%); } /* only the very foot fades under the CTA */
+.oh.m .ringwrap { left:197px; top:500px; }
+.oh.m .orb { transform:scale3d(.5,.5,.5) rotateX(15.7deg) rotateZ(-2.8deg); }
+/* side cards — the desktop cards (icon, heading, line), compact, above the bust left and right */
+.oh.m .card { width:130px; height:128px; border-radius:20px; }
+.oh.m .cardL { left:18px; top:290px; }
+.oh.m .cardR { left:242px; top:300px; }
+.oh.m.lang-hy .cardL { top:306px; } .oh.m.lang-hy .cardR { top:316px; }
+.oh.m .card .mark { left:14px; top:14px; width:28px; height:28px; }
+.oh.m .card .spark .main { width:14px; height:16px; }
+.oh.m .card .spark .mini { left:17px; top:3px; width:5px; height:6px; }
+.oh.m .cardR .stack { left:14px; top:14px; }
+.oh.m .cardR .stack i { width:26px; height:26px; margin-left:-7px; font-size:6.5px; box-shadow:0 0 0 1.5px #fff; }
 .oh.m .cardR .stack i:first-child { margin-left:0; }
-.oh.m .cardR .stack i:not(.f-add) { padding-right:8px; }
-.oh.m .cardR .stack .f-add { box-shadow:0 0 0 2px #fff, 0 2px 8px rgba(26,26,26,.14); }
-.oh.m .cardR .stack .f-add svg { width:10px; height:10px; }
-.oh.m .card h4 { left:18px; top:66px; font-size:16px; line-height:20px; }
-.oh.m.lang-hy .card h4 { top:68px; font-size:14px; line-height:18px; }
+.oh.m .cardR .stack i:not(.f-add) { padding-right:7px; }
+.oh.m .cardR .stack .f-add { box-shadow:0 0 0 1.5px #fff, 0 2px 6px rgba(26,26,26,.14); }
+.oh.m .cardR .stack .f-add svg { width:9px; height:9px; }
+.oh.m .card h4 { left:14px; top:52px; font-size:13.5px; line-height:17px; }
+.oh.m .card p { left:14px; top:90px; font-size:11px; line-height:14px; }
+.oh.m.lang-hy .card h4 { top:52px; font-size:12px; line-height:15.5px; }
+.oh.m.lang-hy .card p { top:87px; font-size:10px; line-height:13px; }
+/* phone CTA */
+.mcta { left:47px; top:670px; width:296px; z-index:5; animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) 1.3s both; }
 </style>
