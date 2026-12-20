@@ -256,10 +256,11 @@ onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); if (fit) window.remo
 
     </div>
     <!-- DEV ONLY — language switch for review, not a landing element -->
-    <div v-if="showLang" class="devlang" role="group" aria-label="Language (dev)">
+    <!-- teleported: the page pins/scales the hero on scroll (orbit.vue), which would trap a fixed child inside it -->
+    <Teleport to="body"><div v-if="showLang" class="devlang" role="group" aria-label="Language (dev)">
       <button type="button" :class="{ on: lang === 'hy' }" @click="setLang('hy')">HY</button>
       <button type="button" :class="{ on: lang === 'en' }" @click="setLang('en')">EN</button>
-    </div>
+    </div></Teleport>
   </section>
 </template>
 
